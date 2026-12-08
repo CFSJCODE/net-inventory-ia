@@ -50,6 +50,37 @@ npm run build
 7. Para mudanças no instalador, também execute `npm run build:installer` em Windows com Inno Setup 6 instalado.
 8. Preencha o modelo de pull request, descrevendo o problema, a solução, validação e limitações conhecidas.
 
+## Mensagens de commit
+
+O projeto usa [Conventional Commits](https://www.conventionalcommits.org/pt-br/) e o conceito de patch semântico: cada commit deve conter uma mudança coerente e completa (um "o quê" só), não uma mistura de assuntos não relacionados.
+
+```
+<tipo>(<escopo opcional>): <descrição no imperativo>
+
+[corpo opcional explicando o porquê]
+
+[rodapé opcional, ex.: BREAKING CHANGE: ...]
+```
+
+Tipos usados neste repositório:
+
+| Tipo | Quando usar | Efeito semântico (semver) |
+|---|---|---|
+| `feat` | nova funcionalidade visível ao usuário | minor |
+| `fix` | correção de defeito | patch |
+| `docs` | só documentação | nenhum |
+| `refactor` | mudança interna sem alterar comportamento | nenhum |
+| `perf` | melhoria de desempenho | patch |
+| `test` | adicionar ou ajustar testes | nenhum |
+| `build` | dependências, empacotamento, instalador | nenhum |
+| `ci` | automação de integração contínua | nenhum |
+| `chore` | manutenção que não se encaixa acima (inclui os commits automáticos `chore(sync): ...`) | nenhum |
+| `revert` | reverter um commit anterior | depende do commit revertido |
+
+Um rodapé `BREAKING CHANGE: <explicação>` indica mudança incompatível (major). O escopo, quando usado, fica em `kebab-case` (ex.: `fix(auth-form): ...`).
+
+As mensagens são validadas automaticamente por um hook `commit-msg` (`commitlint` via Husky, configurado em `commitlint.config.mjs`); um commit que não segue o formato é recusado localmente antes de chegar ao GitHub.
+
 ## Regras para contribuições
 
 - Não inclua credenciais, dados pessoais, dados reais da rede, bancos locais, builds, instaladores ou arquivos gerados.
