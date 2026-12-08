@@ -83,11 +83,14 @@ function Faceplate({ ports, devicesByMac }: { ports: PortStatus[]; devicesByMac:
   const blocks: PortStatus[][] = [];
   for (let i = 0; i < ports.length; i += 12) blocks.push(ports.slice(i, i + 12));
 
-  const square = (port: PortStatus) => (
+  const square = (port: PortStatus) => {
+    const extras = [portHasErrors(port) && "com erros", port.description && `descrição: ${port.description}`].filter(Boolean);
+    const label = `Porta ${port.shortName}: ${linkLabel(port)}${extras.length ? ` (${extras.join(", ")})` : ""}`;
+    return (
     <PortPopover key={port.name} port={port} devicesByMac={devicesByMac}>
       <button
         type="button"
-        aria-label={`Porta ${port.shortName}: ${linkLabel(port)}`}
+        aria-label={label}
         className={cn(
           "relative flex h-7 w-8 items-center justify-center rounded-sm border font-mono text-[11px] tabular-nums transition-colors outline-none hover:ring-2 hover:ring-primary/50 focus-visible:ring-2 focus-visible:ring-primary data-popup-open:ring-2 data-popup-open:ring-primary",
           linkStyle(port),
@@ -99,7 +102,8 @@ function Faceplate({ ports, devicesByMac }: { ports: PortStatus[]; devicesByMac:
         {port.description && <span className="absolute -bottom-1 left-1/2 h-1 w-3 -translate-x-1/2 rounded-full bg-primary" />}
       </button>
     </PortPopover>
-  );
+    );
+  };
 
   return (
     <div className="flex flex-col gap-3">
