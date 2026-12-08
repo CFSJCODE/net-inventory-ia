@@ -10,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { parsePortName } from "@/lib/network/port-name";
 import type { FanStatus, PortStatus, PsuStatus } from "@/lib/network/equipment-status";
 import type { EquipmentDetail, KnownDevice } from "@/app/actions/equipment-actions";
+import { SensorReading } from "@/components/sensor-reading";
 import { PortPopover, formatSpeed, linkLabel } from "./port-popover";
 
 // ---------------------------------------------------------------- estilos de estado
@@ -238,9 +239,9 @@ export function EquipmentStatusPanel({
           <CardDescription>{data.sysDescr?.split(/\r?\n/)[0] ?? "Utilização do processador, memória e temperatura do chassi."}</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-8">
-          <MetricItem label="CPU" value={data.cpuPct} unit="%" />
-          <MetricItem label="Memória" value={data.memPct} unit="%" />
-          <MetricItem label="Temperatura" value={data.tempC} unit="°C" limit={data.tempThresholdC} />
+          <SensorReading label="CPU" value={data.cpuPct} unit="%" />
+          <SensorReading label="Memória" value={data.memPct} unit="%" />
+          <SensorReading label="Temperatura" value={data.tempC} unit="°C" limit={data.tempThresholdC} />
           {data.tempThresholdC !== null && <MetricItem label="Limite" value={data.tempThresholdC} unit="°C" />}
           <div className="flex flex-col gap-0.5">
             <span className="text-xs text-muted-foreground">Ligado há</span>

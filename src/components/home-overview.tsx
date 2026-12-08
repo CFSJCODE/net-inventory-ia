@@ -63,7 +63,7 @@ function SectionCard({ section }: { section: Section }) {
   const external = section.href.startsWith("/console/");
   return (
     <Card
-      className="relative transition-colors hover:ring-primary/40"
+      className="relative card-interactive hover:ring-primary/40"
       onMouseEnter={() => iconRef.current?.startAnimation()}
       onMouseLeave={() => iconRef.current?.stopAnimation()}
     >

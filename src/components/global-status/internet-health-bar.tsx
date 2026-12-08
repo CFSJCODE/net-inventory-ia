@@ -5,7 +5,7 @@ import { worstStatus, type LocalConnectivity, type ServiceStatus } from "@/lib/g
 import { formatDateTime, formatRelativeTime } from "@/lib/format-time";
 import { cn } from "@/lib/utils";
 import { formatLatency } from "./format";
-import { SERVICE_STATUS_STYLE } from "./status-style";
+import { SERVICE_STATUS_STYLE, STATUS_DOT_PULSE } from "./status-style";
 
 const OUT_TITLE: Record<Exclude<LocalConnectivity["state"], "ok">, string> = {
   offline: "Sua Internet está fora",
@@ -57,7 +57,7 @@ export function InternetHealthBar({ services, connectivity, onOpen }: { services
     // No celular o rótulo fica em cima, numa linha só, e o conteúdo usa a largura toda; a partir de `sm` ele vai para a esquerda.
     <div className={cn("flex flex-col overflow-hidden rounded-xl border text-sm sm:flex-row sm:items-center", out ? SERVICE_STATUS_STYLE.DOWN.badge : "bg-card text-muted-foreground")}>
       <span className={cn("flex shrink-0 items-center gap-2 border-b px-4 py-2 text-xs font-semibold tracking-wide sm:self-stretch sm:border-r sm:border-b-0 sm:px-3 sm:py-0", !out && toneStyle.text)}>
-        <span className={cn("h-1.5 w-1.5 rounded-full", toneStyle.dot, tone !== "OK" && tone !== "UNKNOWN" && "animate-pulse")} />
+        <span className={cn("h-1.5 w-1.5 rounded-full", toneStyle.dot, STATUS_DOT_PULSE[tone])} />
         SUA INTERNET
       </span>
       {out ? (

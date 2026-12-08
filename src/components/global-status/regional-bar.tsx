@@ -3,7 +3,7 @@
 import type { StatusServiceRow } from "@/app/actions/global-status-actions";
 import { worstStatus, type ServiceStatus } from "@/lib/global-status/types";
 import { cn } from "@/lib/utils";
-import { SERVICE_STATUS_STYLE } from "./status-style";
+import { SERVICE_STATUS_STYLE, STATUS_DOT_PULSE } from "./status-style";
 
 /** Cor do rótulo: o pior estado conhecido entre os itens; "Sem dados" enquanto nada foi consultado. */
 function stripTone(services: StatusServiceRow[]): ServiceStatus {
@@ -23,7 +23,7 @@ export function RegionalBar({ services, onOpen }: { services: StatusServiceRow[]
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border bg-card text-sm text-muted-foreground sm:flex-row sm:items-center">
       <span className={cn("flex shrink-0 items-center gap-2 border-b px-4 py-2 text-xs font-semibold tracking-wide sm:self-stretch sm:border-r sm:border-b-0 sm:px-3 sm:py-0", toneStyle.text)}>
-        <span className={cn("h-1.5 w-1.5 rounded-full", toneStyle.dot, tone !== "OK" && tone !== "UNKNOWN" && "animate-pulse")} />
+        <span className={cn("h-1.5 w-1.5 rounded-full", toneStyle.dot, STATUS_DOT_PULSE[tone])} />
         INTERNET NO BRASIL
       </span>
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-y-1 py-2.5">

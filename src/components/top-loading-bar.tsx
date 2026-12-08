@@ -79,6 +79,14 @@ export function TopLoadingBar() {
   const navigating = useNavigationPending();
   // Só o primeiro carregamento de cada consulta: as atualizações automáticas em segundo plano
   // (inventário a cada 15s, ligações a cada 10s) fariam a barra piscar o tempo todo.
+  // Saída da página: enquanto a navegação está pendente, o conteúdo atual esmaece (200 ms, em globals.css);
+  // a página nova entra com o fade do app/template.tsx.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (navigating) root.dataset.navigating = "";
+    else delete root.dataset.navigating;
+  }, [navigating]);
+
   const initialFetches = useIsFetching({ predicate: (q) => q.state.data === undefined });
   const mutations = useIsMutating();
   const busy = navigating || initialFetches > 0 || mutations > 0;

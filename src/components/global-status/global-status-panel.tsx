@@ -34,14 +34,14 @@ import { TransitSection } from "./transit-section";
 import { ThroughputSection } from "./throughput-section";
 import { StatusConfigSheet } from "./status-config-sheet";
 import { Sparkline } from "./sparkline";
-import { HTTP_PHASE_STYLE, IMPACT_LABEL, IMPACT_STATUS, SERVICE_STATUS_STYLE, incidentStateLabel } from "./status-style";
+import { HTTP_PHASE_STYLE, IMPACT_LABEL, IMPACT_STATUS, SERVICE_STATUS_STYLE, STATUS_DOT_PULSE, incidentStateLabel } from "./status-style";
 import { INTERNET_CATEGORY, REGIONAL_CATEGORY, rememberSeen, transitionNotices, type Notice, type SeenStatus } from "./transitions";
 
 function StatusPill({ status, className }: { status: ServiceStatus; className?: string }) {
   const style = SERVICE_STATUS_STYLE[status];
   return (
     <Badge variant="outline" className={cn("gap-1.5 font-normal", style.badge, className)}>
-      <span className={cn("h-1.5 w-1.5 rounded-full", style.dot, status !== "OK" && status !== "UNKNOWN" && "animate-pulse")} />
+      <span className={cn("h-1.5 w-1.5 rounded-full", style.dot, STATUS_DOT_PULSE[status])} />
       {style.label}
     </Badge>
   );
@@ -138,7 +138,7 @@ function IncidentTicker({ incidents, external, onOpen }: { incidents: StatusInci
   return (
     <div className="flex items-center overflow-hidden rounded-xl border bg-card text-sm text-muted-foreground">
       <span className="z-10 flex shrink-0 items-center gap-2 self-stretch border-r bg-card px-3 text-xs font-semibold tracking-wide text-red-400">
-        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" />
+        <span className="h-1.5 w-1.5 animate-dot-critical rounded-full bg-red-500" />
         AO VIVO · {incidents.length}
       </span>
       <div className="group relative min-w-0 flex-1 overflow-hidden py-2.5 motion-reduce:overflow-x-auto">
@@ -239,7 +239,14 @@ function openIncidentsText(open: number): string {
 function ServiceCard({ service, measuring, onOpen }: { service: StatusServiceRow; measuring: boolean; onOpen: () => void }) {
   const style = SERVICE_STATUS_STYLE[service.status];
   return (
-    <Card size="sm" className={cn("relative transition-colors hover:ring-primary/40", service.status === "DOWN" && "ring-red-900")}>
+    <Card
+      size="sm"
+      className={cn(
+        "relative card-interactive hover:ring-primary/40",
+        service.status === "DOWN" && "ring-red-900 animate-alert-critical",
+        service.status === "DEGRADED" && "animate-alert-warning",
+      )}
+    >
       <CardHeader>
         <CardTitle className="flex items-center justify-between gap-2">
           <button type="button" onClick={onOpen} className="truncate text-left after:absolute after:inset-0">
