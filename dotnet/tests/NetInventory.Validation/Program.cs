@@ -184,6 +184,134 @@ Check(await store.RevokeAsync(agentId) && !await store.AuthenticateAsync(agentId
 try { await store.IngestAsync(Sample(agentId, now), credential.Token, now); Check(false, "revogação também na transação"); } catch (UnauthorizedAccessException) { checks++; }
 try { await store.CreateInvitationAsync("Revoked agent", 5, agentId); Check(false, "agente revogado não recebe convite de recadastro"); } catch (ArgumentException) { checks++; }
 
+// Painel "Status global", fase 3: medições do agente gravadas no banco canônico com o esquema real do motor.
+{
+    var probeStore = new InventoryStore(Path.Combine(runDirectory, "probe-store"));
+    Check((await probeStore.ListProbeTargetsAsync()).Length == 0, "sem tabelas do motor o agente não recebe alvos");
+    var emptyBatch = new AgentProbeBatch(agentId, [new AgentProbeResult("t-http", now, true, 10)]);
+    Check((await probeStore.IngestProbeResultsAsync(emptyBatch, now)).Accepted == 0, "sem tabelas do motor nada é gravado");
+    using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = probeStore.DatabasePath }.ToString()))
+    {
+        db.Open();
+        foreach (var migration in Directory.GetDirectories(Path.Combine(root, "..", "prisma", "migrations")).Where(d => Path.GetFileName(d).Contains("global_status", StringComparison.Ordinal)).Order(StringComparer.Ordinal))
+        { using var apply = db.CreateCommand(); apply.CommandText = File.ReadAllText(Path.Combine(migration, "migration.sql")); apply.ExecuteNonQuery(); }
+        using var seed = db.CreateCommand();
+        seed.CommandText = """
+            INSERT INTO "StatusService" ("id","slug","name","category") VALUES ('s1','github','GitHub','DEV');
+            INSERT INTO "ProbeTarget" ("id","serviceId","key","kind","host","url","port","intervalSec","enabled") VALUES
+              ('t-http','s1','http','HTTP','github.com','https://github.com/robots.txt',NULL,60,1),
+              ('t-tcp','s1','tcp','TCP','github.com',NULL,443,30,1),
+              ('t-tls','s1','tls','TLS','github.com',NULL,443,21600,1),
+              ('t-off','s1','ping','ICMP','github.com',NULL,NULL,60,0);
+            """;
+        seed.ExecuteNonQuery();
+    }
+    var probeTargets = await probeStore.ListProbeTargetsAsync();
+    Check(probeTargets.Select(t => t.Id).Order(StringComparer.Ordinal).SequenceEqual(["t-http", "t-tcp"]), "agente recebe só alvos ativos que sabe medir (sem TLS)");
+    Check(probeTargets.First(t => t.Id == "t-tcp") is { Port: 443, IntervalSec: 30, Url: null }, "alvo TCP com porta e intervalo");
+    Check(ProbeValidation.Validate(new AgentProbeBatch(agentId, [new AgentProbeResult("t-http", now, true, LatencyMs: -1)])) is not null, "tempo negativo recusado");
+    Check(ProbeValidation.Validate(new AgentProbeBatch(agentId, [new AgentProbeResult("t-http'--", now, true)])) is not null, "id de alvo com aspas recusado");
+    Check(ProbeValidation.Validate(new AgentProbeBatch(agentId, [new AgentProbeResult("t-http", now, false, Error: "linha\nquebrada")])) is not null, "erro com controle recusado");
+    Check(ProbeValidation.Validate(new AgentProbeBatch(agentId, Enumerable.Repeat(new AgentProbeResult("t-http", now, true), ProbeValidation.MaxResults + 1).ToArray())) is not null, "lote grande demais recusado");
+    var probeBatch = new AgentProbeBatch(agentId, [
+        new AgentProbeResult("t-http", now.AddSeconds(-30), true, 120.5, 200, 3.2, 14.1, 103.2, 120.5),
+        new AgentProbeResult("t-tcp", now.AddSeconds(-20), false, Error: "tempo esgotado na conexão"),
+        new AgentProbeResult("t-tcp", now.AddMinutes(-20), true, 15),
+        new AgentProbeResult("removido", now, true, 15)]);
+    Check(ProbeValidation.Validate(probeBatch) is null, "lote válido");
+    var ingested = await probeStore.IngestProbeResultsAsync(probeBatch, now);
+    Check(ingested is { Accepted: 2, Ignored: 2 }, "medição velha e alvo removido ignorados");
+    Check(await probeStore.IngestProbeResultsAsync(probeBatch, now) is { Accepted: 0, Ignored: 4 }, "reenvio do mesmo lote não duplica medições");
+    using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = probeStore.DatabasePath }.ToString()))
+    {
+        db.Open(); using var disable = db.CreateCommand(); disable.CommandText = "UPDATE \"StatusService\" SET \"enabled\" = 0"; disable.ExecuteNonQuery();
+    }
+    Check((await probeStore.ListProbeTargetsAsync()).Length == 0, "serviço desligado não manda alvos ao agente");
+    using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = probeStore.DatabasePath }.ToString()))
+    {
+        db.Open();
+        using var read = db.CreateCommand();
+        read.CommandText = "SELECT \"vantage\", typeof(\"at\"), \"at\", \"ok\", \"httpStatus\", \"ttfbMs\" FROM \"ProbeCheck\" WHERE \"targetId\"='t-http'";
+        using var row = read.ExecuteReader(); Check(row.Read(), "medição gravada");
+        Check(row.GetString(0) == "agent:" + agentId.ToString("D") && row.GetString(1) == "integer" && row.GetInt64(2) == now.AddSeconds(-30).ToUnixTimeMilliseconds(), "ponto de medição e data no formato do Prisma");
+        Check(row.GetInt64(3) == 1 && row.GetInt32(4) == 200 && Math.Abs(row.GetDouble(5) - 103.2) < 1e-9, "campos da medição preservados");
+    }
+}
+
+// Painel "Status global", fase 10: rotas do agente gravadas como PENDING para o motor completar.
+{
+    var routeStore = new InventoryStore(Path.Combine(runDirectory, "route-store"));
+    Check((await routeStore.ListRouteTargetsAsync()).Length == 0, "sem tabelas do motor o agente não recebe destinos de rota");
+    using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = routeStore.DatabasePath }.ToString()))
+    {
+        db.Open();
+        foreach (var migration in Directory.GetDirectories(Path.Combine(root, "..", "prisma", "migrations")).Where(d => Path.GetFileName(d).Contains("global_status", StringComparison.Ordinal) || Path.GetFileName(d).Contains("route_diagnostics", StringComparison.Ordinal)).Order(StringComparer.Ordinal))
+        { using var apply = db.CreateCommand(); apply.CommandText = File.ReadAllText(Path.Combine(migration, "migration.sql")); apply.ExecuteNonQuery(); }
+        using var seed = db.CreateCommand();
+        seed.CommandText = """
+            INSERT INTO "StatusService" ("id","slug","name","category","position") VALUES ('s1','github','GitHub','DEV',1),('s2','wan','WAN','INTERNET',0),('s3','mit','MIT','DEV',2);
+            INSERT INTO "ProbeTarget" ("id","serviceId","key","kind","host","url","port","intervalSec","enabled") VALUES
+              ('r-http','s1','http','HTTP','github.com','https://www.github.com/robots.txt',NULL,60,1),
+              ('r-tcp','s1','tcp','TCP','github.com',NULL,443,30,1),
+              ('r-wan','s2','ping','ICMP','1.1.1.1',NULL,NULL,60,1),
+              ('r-mit','s3','http','HTTP','mit.edu','https://web.mit.edu/',NULL,60,1);
+            """;
+        seed.ExecuteNonQuery();
+    }
+    var routeTargets = await routeStore.ListRouteTargetsAsync();
+    Check(routeTargets.Length == 2 && routeTargets[0] == new AgentRouteTarget("s1", "github.com") && routeTargets[1] == new AgentRouteTarget("s3", "web.mit.edu"), "um destino por serviço: TCP antes do HTTP, host da URL, sem a faixa da Internet");
+    var hops = new[] { new AgentRouteHop(1, "192.168.0.1", 0.8), new AgentRouteHop(2, null, null), new AgentRouteHop(3, "140.82.112.3", 120.4) };
+    var routeBatch = new AgentRouteBatch(agentId, [
+        new AgentRouteResult("s1", "github.com", now.AddMinutes(-1), "140.82.112.3", true, "icmp", hops),
+        new AgentRouteResult("s3", "web.mit.edu", now.AddHours(-3), "23.1.1.1", false, "icmp", []),
+        new AgentRouteResult("removido", "x.com", now, null, false, "icmp", [])]);
+    Check(RouteValidation.Validate(routeBatch) is null, "lote de rotas válido");
+    Check(RouteValidation.Validate(new AgentRouteBatch(agentId, [new AgentRouteResult("s1", "github.com; rm", now, null, false, "icmp", [])])) is not null, "destino com caractere estranho recusado");
+    Check(RouteValidation.Validate(new AgentRouteBatch(agentId, [new AgentRouteResult("s1", "github.com", now, null, false, "icmp", [new AgentRouteHop(1, "não-é-ip", 1)])])) is not null, "IP de salto inválido recusado");
+    Check(RouteValidation.Validate(new AgentRouteBatch(agentId, [new AgentRouteResult("s1", "github.com", now, null, false, "bash", [])])) is not null, "ferramenta desconhecida recusada");
+    // Teste de banda (iperf3): lote, limites e leitura da saída JSON.
+    Check(ThroughputValidation.Validate(new AgentThroughputBatch(agentId, [new AgentThroughputResult(now, "192.168.0.50", 5201, 906, 658.7, 0, 4)])) is null, "lote de banda válido");
+    Check(ThroughputValidation.Validate(new AgentThroughputBatch(agentId, [new AgentThroughputResult(now, "host; rm", 5201, 1, 1, null, 1)])) is not null, "servidor de banda com caractere estranho recusado");
+    Check(ThroughputValidation.Validate(new AgentThroughputBatch(agentId, [new AgentThroughputResult(now, "h", 5201, double.NaN, 1, null, 1)])) is not null, "taxa NaN recusada");
+    Check(ThroughputValidation.Validate(new AgentThroughputBatch(agentId, [new AgentThroughputResult(now, "h", 0, 1, 1, null, 1)])) is not null, "porta zero recusada");
+    var iperfOk = ThroughputValidation.ParseIperf3("""{"end":{"sum_sent":{"bits_per_second":910000000,"retransmits":3},"sum_received":{"seconds":2.0,"bits_per_second":906008331.5}}}""");
+    Check(iperfOk.Mbps == 906.0 && iperfOk.Retransmits == 3 && iperfOk.Seconds == 2.0 && iperfOk.Error is null, "iperf3: taxa do lado que recebeu, em Mbit/s");
+    Check(ThroughputValidation.ParseIperf3("""{"start":{},"error":"the server is busy running a test. try again later"}""").Error == "the server is busy running a test. try again later", "iperf3: erro devolvido");
+    Check(ThroughputValidation.ParseIperf3("não é json").Error is not null, "iperf3: saída ilegível vira erro");
+    Check(!ThroughputValidation.Fresh(new AgentThroughputResult(now.AddHours(-7), "h", 5201, 1, 1, null, 1), now), "teste de banda velho descartado");
+    Check(await routeStore.IngestRouteResultsAsync(routeBatch, now) is { Accepted: 1, Ignored: 2 }, "rota velha e serviço removido ignorados");
+    Check(await routeStore.IngestRouteResultsAsync(routeBatch, now) is { Accepted: 0, Ignored: 3 }, "reenvio da mesma rota não duplica");
+    using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = routeStore.DatabasePath }.ToString()))
+    {
+        db.Open(); using var read = db.CreateCommand();
+        read.CommandText = "SELECT t.\"vantage\", t.\"verdict\", t.\"reached\", typeof(t.\"at\"), COUNT(h.\"id\") FROM \"RouteTrace\" t JOIN \"RouteHop\" h ON h.\"traceId\" = t.\"id\" GROUP BY t.\"id\"";
+        using var row = read.ExecuteReader();
+        Check(row.Read(), "rota do agente gravada");
+        Check(row.GetString(0) == "agent:" + agentId.ToString("D") && row.GetString(1) == InventoryStore.PendingVerdict && row.GetInt64(2) == 1 && row.GetString(3) == "integer" && row.GetInt64(4) == 3, "rota pendente com os saltos, no formato do Prisma");
+    }
+}
+
+// Painel "Status global": testes de banda (iperf3) do agente, gravados na tabela do motor.
+{
+    var tpStore = new InventoryStore(Path.Combine(runDirectory, "throughput-store"));
+    var tpBatch = new AgentThroughputBatch(agentId, [new AgentThroughputResult(now.AddMinutes(-1), "192.168.0.50", 5201, 906, 658.7, null, 4), new AgentThroughputResult(now.AddHours(-8), "192.168.0.50", 5201, 1, 1, null, 4)]);
+    Check(await tpStore.IngestThroughputResultsAsync(tpBatch, now) is { Accepted: 0, Ignored: 2 }, "sem a tabela do motor o teste de banda é ignorado");
+    using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = tpStore.DatabasePath }.ToString()))
+    {
+        db.Open(); using var apply = db.CreateCommand();
+        apply.CommandText = File.ReadAllText(Path.Combine(root, "..", "prisma", "migrations", "20261116050000_throughput_test", "migration.sql")); apply.ExecuteNonQuery();
+    }
+    Check(await tpStore.IngestThroughputResultsAsync(tpBatch, now) is { Accepted: 1, Ignored: 1 }, "teste de banda gravado; o velho ignorado");
+    Check(await tpStore.IngestThroughputResultsAsync(tpBatch, now) is { Accepted: 0, Ignored: 2 }, "reenvio do mesmo teste de banda não duplica");
+    using (var db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = tpStore.DatabasePath }.ToString()))
+    {
+        db.Open(); using var read = db.CreateCommand();
+        read.CommandText = "SELECT \"vantage\", typeof(\"at\"), \"uploadMbps\", \"downloadMbps\", \"retransmits\" FROM \"ThroughputTest\"";
+        using var row = read.ExecuteReader();
+        Check(row.Read() && row.GetString(0) == "agent:" + agentId.ToString("D") && row.GetString(1) == "integer" && row.GetDouble(2) == 906 && Math.Abs(row.GetDouble(3) - 658.7) < 1e-9 && row.IsDBNull(4), "teste de banda no formato do Prisma");
+    }
+}
+
 using var listener = new TcpListener(IPAddress.Loopback, 0); listener.Start(); var port = ((IPEndPoint)listener.LocalEndpoint).Port; listener.Stop();
 var address = new Uri($"http://127.0.0.1:{port}/");
 var admin = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));

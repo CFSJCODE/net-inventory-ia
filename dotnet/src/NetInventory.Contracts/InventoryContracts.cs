@@ -32,3 +32,27 @@ public sealed record IngestResponse(bool Duplicate, bool LatestUpdated);
 public sealed record DeviceClassification(string Type, string Source, string Confidence, string[] Evidence);
 public sealed record DeviceSnapshot(Guid AgentId, string Label, DateTimeOffset? ReceivedAt, InventorySample? Latest, DeviceClassification? Classification = null);
 public sealed record DeviceChange(Guid AgentId, DateTimeOffset CollectedAt);
+
+/// <summary>Alvo de medição do painel "Status global" que o agente mede como segundo ponto (fase 3).</summary>
+public sealed record AgentProbeTarget(string Id, string Kind, string Host, string? Url, int? Port, int IntervalSec);
+/// <summary>Uma medição feita pelo agente; mesmos campos de ProbeCheck do painel.</summary>
+public sealed record AgentProbeResult(
+    string TargetId, DateTimeOffset At, bool Ok, double? LatencyMs = null, int? HttpStatus = null,
+    double? DnsMs = null, double? ConnectMs = null, double? TtfbMs = null, double? TotalMs = null,
+    double? LossPct = null, double? JitterMs = null, string? Error = null);
+public sealed record AgentProbeBatch(Guid AgentId, AgentProbeResult[] Results);
+public sealed record AgentProbeIngestResponse(int Accepted, int Ignored);
+
+/// <summary>Serviço cuja rota o agente rastreia (fase 10): o mesmo destino que o servidor rastreia.</summary>
+public sealed record AgentRouteTarget(string ServiceId, string Host);
+/// <summary>Um salto do rastreio do agente; Ip null = sem resposta naquele TTL.</summary>
+public sealed record AgentRouteHop(int Ttl, string? Ip, double? RttMs);
+/// <summary>Uma rota rastreada pelo agente. ASN, nome reverso, cidade e o veredito são calculados pelo motor.</summary>
+public sealed record AgentRouteResult(string ServiceId, string Host, DateTimeOffset At, string? DestIp, bool Reached, string Tool, AgentRouteHop[] Hops, string? Error = null);
+public sealed record AgentRouteBatch(Guid AgentId, AgentRouteResult[] Routes);
+public sealed record AgentRouteIngestResponse(int Accepted, int Ignored);
+
+/// <summary>Teste de banda da rede local feito pelo agente com o iperf3 contra o servidor iperf3 do painel (Mbit/s).</summary>
+public sealed record AgentThroughputResult(DateTimeOffset At, string Server, int Port, double? UploadMbps, double? DownloadMbps, int? Retransmits, double? DurationSec, string? Error = null);
+public sealed record AgentThroughputBatch(Guid AgentId, AgentThroughputResult[] Results);
+public sealed record AgentThroughputIngestResponse(int Accepted, int Ignored);
