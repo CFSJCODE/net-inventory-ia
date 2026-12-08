@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Device, DeviceEvent, ScanConfig, ScanRun } from "@prisma/client";
+import type { DeviceListItem } from "@/lib/devices/list";
 import { triggerScan, updateScanConfig } from "@/app/actions/scan-actions";
 
 async function fetchJson<T>(url: string): Promise<T> {
@@ -10,17 +11,17 @@ async function fetchJson<T>(url: string): Promise<T> {
   return res.json();
 }
 
-export function devicesQueryOptions(initialData?: Device[]) {
+export function devicesQueryOptions(initialData?: DeviceListItem[]) {
   return {
     queryKey: ["devices"],
-    queryFn: () => fetchJson<Device[]>("/api/devices"),
+    queryFn: () => fetchJson<DeviceListItem[]>("/api/devices"),
     initialData,
     staleTime: 15_000,
     refetchInterval: 15_000,
   };
 }
 
-export function useDevices(initialData?: Device[]) {
+export function useDevices(initialData?: DeviceListItem[]) {
   return useQuery(devicesQueryOptions(initialData));
 }
 

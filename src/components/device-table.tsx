@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ArrowUp, ArrowDown, ArrowUpDown, Lock, Unlock, Trash2 } from "lucide-react";
-import type { Device, DeviceType } from "@prisma/client";
+import type { DeviceType } from "@prisma/client";
+import type { DeviceListItem } from "@/lib/devices/list";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -84,7 +85,7 @@ function Ipv6Cell({ value }: { value: string | null }) {
   );
 }
 
-function TypeLabel({ device }: { device: Device }) {
+function TypeLabel({ device }: { device: DeviceListItem }) {
   return (
     <span className="flex items-center gap-1.5 text-sm">
       <DeviceTypeIcon type={device.type} />
@@ -99,7 +100,7 @@ function TypeLabel({ device }: { device: Device }) {
 }
 
 /** Mesmo visual do rótulo de tipo; ao clicar, abre o menu para trocar o tipo ou fixá-lo. */
-function TypeMenu({ device, onChange }: { device: Device; onChange: () => void }) {
+function TypeMenu({ device, onChange }: { device: DeviceListItem; onChange: () => void }) {
   async function setType(type: DeviceType) {
     if (type === device.type) return;
     // Trocar o tipo manualmente fixa por padrão — senão o próximo scan desfaria a escolha.
@@ -141,7 +142,7 @@ function TypeMenu({ device, onChange }: { device: Device; onChange: () => void }
   );
 }
 
-export function DeviceTable({ devices }: { devices: Device[] }) {
+export function DeviceTable({ devices }: { devices: DeviceListItem[] }) {
   const canEdit = useCan("inventory.edit");
   const localSubnets = useScanConfig().data?.localSubnets ?? [];
   const queryClient = useQueryClient();
