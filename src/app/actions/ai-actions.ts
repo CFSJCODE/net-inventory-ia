@@ -6,6 +6,7 @@ import { testAiConnection } from "@/lib/ai/client";
 import { can } from "@/lib/auth/permissions";
 import { dismissAiOnboarding, getAiConfig, isAiOnboardingDismissed, removeAiKey, saveAiConfig } from "@/lib/ai/settings";
 import { PROVIDERS, type AiProvider } from "@/lib/ai/providers";
+import { assertAiRateLimit } from "@/lib/ai/rate-limit";
 import { getLocalAiUsage, getProviderAiUsage, USAGE_PERIODS, type UsagePeriod } from "@/lib/ai/usage";
 import {
   askAssistant,
@@ -21,6 +22,13 @@ import {
 } from "@/lib/ai/features";
 import { findingsForPorts, parsePorts, type SecurityFinding } from "@/lib/security-rules";
 import type { ToolResult } from "./tool-actions";
+
+/** Permissão + limite de taxa: toda ação que chama o provedor de IA passa por aqui. */
+async function requireAiCall(permission: "ai.use" | "settings.manage") {
+  const user = await requirePermission(permission);
+  assertAiRateLimit(user.id);
+  return user;
+}
 
 async function run<T>(fn: () => Promise<T>): Promise<ToolResult<T>> {
   try {
@@ -88,7 +96,7 @@ export async function saveAiSettings(input: {
   baseUrl?: string;
 }): Promise<ToolResult<AiStatus>> {
   return run(async () => {
-    await requirePermission("settings.manage");
+    await requireAiCall("settings.manage");
     const provider = input.provider in PROVIDERS ? input.provider : "gemini";
     const providerDef = PROVIDERS[provider];
     const apiKey = input.apiKey?.trim() || undefined;
@@ -127,8 +135,9 @@ export async function deleteAiKey(): Promise<ToolResult<AiStatus>> {
 
 export async function aiSuggestIdentities(deviceIds: string[]): Promise<ToolResult<IdentitySuggestion[]>> {
   return run(async () => {
-    await requirePermission("ai.use");
+    const user = await requirePermission("ai.use");
     if (!deviceIds.length || deviceIds.length > 40) throw new Error("Selecione de 1 a 40 dispositivos.");
+    assertAiRateLimit(user.id);
     return suggestIdentities(deviceIds);
   });
 }
@@ -149,7 +158,7 @@ export async function getDeviceFindings(deviceId: string): Promise<SecurityFindi
 
 export async function aiExplainDeviceSecurity(deviceId: string): Promise<ToolResult<SecurityReport>> {
   return run(async () => {
-    await requirePermission("ai.use");
+    await requireAiCall("ai.use");
     return explainDeviceSecurity(deviceId);
   });
 }
@@ -163,15 +172,16 @@ export async function getNetworkFindings() {
 
 export async function aiExplainNetworkSecurity(): Promise<ToolResult<string>> {
   return run(async () => {
-    await requirePermission("ai.use");
+    await requireAiCall("ai.use");
     return explainNetworkSecurity();
   });
 }
 
 export async function aiSummarizeEvents(period: SummaryPeriod): Promise<ToolResult<string>> {
   return run(async () => {
-    await requirePermission("ai.use");
+    const user = await requirePermission("ai.use");
     if (period !== "24h" && period !== "7d") throw new Error("Período inválido.");
+    assertAiRateLimit(user.id);
     return summarizeEvents(period);
   });
 }
@@ -184,11 +194,12 @@ export async function getLatestSummary(): Promise<{ period: string; text: string
 
 export async function aiAsk(messages: ChatMessage[]): Promise<ToolResult<string>> {
   return run(async () => {
-    await requirePermission("ai.use");
+    const user = await requirePermission("ai.use");
     const clean = messages
       .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
       .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
     if (!clean.length || clean[clean.length - 1].role !== "user") throw new Error("Envie uma pergunta.");
+    assertAiRateLimit(user.id);
     return askAssistant(clean);
   });
 }
