@@ -12,6 +12,7 @@ import { DnsTool } from "@/components/tools/dns-tool";
 import { ArpTableTool } from "@/components/tools/arp-table-tool";
 import { RouteTableTool } from "@/components/tools/route-table-tool";
 import { NetworkSecurityTool } from "@/components/ai/network-security-tool";
+import { PageHeader } from "@/components/page-header";
 
 const TOOLS = [
   { value: "arp-scan", label: "ARP Scan", Component: ArpScanTool },
@@ -35,7 +36,7 @@ export default async function ToolsPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-3 py-8">
       <div>
-        <p className="text-sm text-muted-foreground">Diagnóstico e descoberta executados a partir desta máquina.</p>
+        <PageHeader>Diagnóstico e descoberta executados a partir desta máquina.</PageHeader>
       </div>
 
       {!canOperate && <NoPermission role={user.role} what="executar as ferramentas de rede (scans, consultas e Wake-on-LAN)" />}

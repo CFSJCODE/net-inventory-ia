@@ -76,8 +76,8 @@ nav.scrolled .wrap::before { opacity: 1; }
 .links a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* ── Cards de vidro ── */
-.feature, .step, .config-card, .role, .author, .next-card, .faq-panel { background: var(--lg-sheen), var(--lg-tint); }
-.feature, .step, .config-card, .role, .author, .req, .free, .download, .next-card, .faq-panel {
+.feature, .step, .config-card, .provider, .role, .author, .faq-panel { background: var(--lg-sheen), var(--lg-tint); }
+.feature, .step, .config-card, .provider, .role, .author, .req, .free, .download, .faq-panel {
   position: relative; overflow: hidden; isolation: isolate;
   -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
   border: 1px solid var(--lg-rim); border-top-color: var(--lg-rim-top); border-bottom-color: var(--lg-rim-bottom);
@@ -86,14 +86,14 @@ nav.scrolled .wrap::before { opacity: 1; }
 }
 .free, .download { border-top-color: color-mix(in oklab, var(--primary) 32%, rgba(255, 255, 255, .2)); }
 /* Brilho especular que acompanha a luz. */
-.feature::after, .step::after, .config-card::after, .role::after, .author::after, .req::after, .free::after, .download::after, .next-card::after, .faq-panel::after {
+.feature::after, .step::after, .config-card::after, .provider::after, .role::after, .author::after, .req::after, .free::after, .download::after, .faq-panel::after {
   content: ""; position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; z-index: -1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02) 50%, transparent);
   transform: translate3d(var(--hx, 90px), var(--hy, -60px), 0);
   mix-blend-mode: screen; will-change: transform;
 }
 /* Hover: o card sobe e inclina para o mouse (--rx/--ry calculados em tempo real). */
-.feature:hover, .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover, .next-card:hover {
+.feature:hover, .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
   box-shadow: var(--lg-depth-up);
   border-top-color: color-mix(in oklab, var(--primary) 32%, rgba(255, 255, 255, .2));
@@ -101,10 +101,10 @@ nav.scrolled .wrap::before { opacity: 1; }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   nav .wrap { background: color-mix(in oklab, var(--bg-2) 96%, transparent); }
-  .feature, .step, .config-card, .role, .author, .req, .next-card, .faq-panel { background: var(--lg-sheen), var(--card); }
+  .feature, .step, .config-card, .provider, .role, .author, .req, .faq-panel { background: var(--lg-sheen), var(--card); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .links a:hover, .feature:hover, .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover, .next-card:hover { transform: none; }
+  .links a:hover, .feature:hover, .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover { transform: none; }
 }
 
 /* Menu no celular: botão abre os links dentro do próprio painel de vidro (2 colunas, alvos de 44 px). */

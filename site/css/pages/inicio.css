@@ -14,7 +14,7 @@
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .feature { padding: 24px; border-radius: var(--radius); }
 .feature:hover .badge .icon { animation: wiggle .6s ease; }
-.feature h3 { margin: 0 0 8px; font-size: 16px; }
+.feature h3 { margin: 0 0 var(--sp-1); font-size: var(--fs-1); line-height: 1.25; }
 .feature p { margin: 0; color: var(--muted); font-size: 15px; }
 .sensor-shot { margin: 40px 0 0; }
 .sensor-shot img { width: 100%; height: auto; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .06); border-top-color: rgba(255, 255, 255, .13); box-shadow: 0 40px 100px -50px rgba(0, 0, 0, .8); }

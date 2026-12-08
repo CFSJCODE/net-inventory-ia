@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Inteligência artificial — NetInventory</title>
-<meta name="description" content="Assistente, identificação de dispositivos, diagnóstico de segurança e resumos com IA no NetInventory, e como ativar com a sua chave.">
+<meta name="description" content="Assistente, identificação de dispositivos, diagnóstico de segurança e resumos com IA no NetInventory, com Gemini, OpenRouter, Groq, Ollama local, OpenAI ou outro provedor.">
 <meta name="author" content="Douglas Piero">
 <link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,10 +40,10 @@
 <main>
 <section id="ia">
   <div class="wrap">
-    <div class="section-head center reveal">
+    <div class="section-head reveal">
       <span class="eyebrow">Inteligência artificial</span>
       <h1 class="page-title">Um analista de rede que trabalha com você</h1>
-      <p>A IA lê o seu inventário, o histórico e as portas abertas e responde como um especialista: identifica o que é cada aparelho, aponta riscos, explica o que aconteceu e diz o que fazer. Tudo em português e só quando você pede.</p>
+      <p>A IA lê o seu inventário, o histórico e as portas abertas e responde como um especialista: identifica cada aparelho, aponta riscos, explica o que aconteceu e diz o que fazer. Em português, só quando você pede, com o provedor que você escolher (inclusive gratuito ou 100% local).</p>
     </div>
 
     <div class="ai-row reveal">
@@ -58,7 +58,7 @@
           <li>“Quais dispositivos estão offline agora?”</li>
         </ul>
       </div>
-      <img class="ai-shot" src="screens/ai-assistant.webp" width="1308" height="1077" alt="Assistente IA respondendo quais dispositivos entraram na rede e quais têm portas arriscadas, com recomendações">
+      <img class="ai-shot" src="screens/ai-assistant.webp" width="1400" height="508" loading="lazy" alt="Chat do Assistente IA respondendo quais dispositivos têm portas arriscadas: servidor de arquivos com RDP e SMB, câmera com Telnet e impressoras, com o que fazer em cada um">
     </div>
 
     <div class="ai-row reverse reveal">
@@ -68,7 +68,7 @@
         <p>O scan encontra aparelhos que não dizem o que são. A IA analisa fabricante, portas abertas e tipo de MAC e sugere nome e tipo para cada um, com o nível de confiança e o motivo.</p>
         <p>Você marca as sugestões que quer aplicar e pronto: o inventário fica organizado em segundos, em vez de investigar aparelho por aparelho.</p>
       </div>
-      <img class="ai-shot" src="screens/ai-identify.webp" width="1008" height="1121" alt="Identificação com IA sugerindo Lâmpada inteligente Tuya, Celular Xiaomi e Impressora Epson para dispositivos sem nome">
+      <img class="ai-shot" src="screens/ai-identify.webp" width="1344" height="1280" loading="lazy" alt="Identificação com IA sugerindo MacBook, gravador NVR Hikvision, Smart TV Samsung, lâmpada Tuya e módulo ESP32 para cinco dispositivos sem nome, cada um com confiança e motivo">
     </div>
 
     <div class="ai-row reveal">
@@ -78,7 +78,7 @@
         <p>O NetInventory já marca as portas de risco de cada dispositivo (Telnet, SMB, RDP, VNC, bancos sem senha…). A IA transforma essa lista num <strong>relatório priorizado</strong>: o mais grave primeiro, os problemas agrupados e as <strong>ações prioritárias</strong> para resolver.</p>
         <p>Fica em <em>Ferramentas → Segurança</em>.</p>
       </div>
-      <img class="ai-shot" src="screens/ai-security.webp" width="1692" height="1092" alt="Diagnóstico de segurança da rede gerado pela IA, com itens mais graves, riscos médios e três ações prioritárias">
+      <img class="ai-shot" src="screens/ai-security.webp" width="1400" height="470" loading="lazy" alt="Diagnóstico de segurança da rede gerado pela IA, separado em prioridade alta, prioridade média e bom sinal">
     </div>
 
     <div class="ai-row reverse reveal">
@@ -87,7 +87,7 @@
         <h3>Explicação de riscos de cada dispositivo</h3>
         <p>Na página de um equipamento, a IA explica em linguagem simples por que cada porta aberta é um risco <strong>para aquele tipo de aparelho</strong> e o que fazer, como desativar SMBv1, ativar NLA no RDP ou restringir o acesso à rede interna.</p>
       </div>
-      <img class="ai-shot" src="screens/ai-device-security.webp" width="1692" height="576" alt="Card de segurança do servidor srv-backup com explicação da IA sobre as portas SMB e RDP e recomendações">
+      <img class="ai-shot" src="screens/ai-device-security.webp" width="1400" height="538" loading="lazy" alt="Card Segurança do servidor de arquivos com a explicação da IA sobre as portas SMB e RDP e o que fazer em cada uma">
     </div>
 
     <div class="ai-row reveal">
@@ -96,70 +96,57 @@
         <h3>Resumo do que aconteceu na rede</h3>
         <p>Em vez de ler dezenas de eventos, peça um resumo das <strong>últimas 24 horas</strong> ou dos <strong>últimos 7 dias</strong>: dispositivos novos, quedas e retornos, mudanças de IP e o que merece atenção.</p>
       </div>
-      <img class="ai-shot" src="screens/ai-summary.webp" width="1692" height="446" alt="Resumo com IA das últimas 24 horas listando novos dispositivos, quedas e mudanças de IP">
+      <img class="ai-shot" src="screens/ai-summary.webp" width="1400" height="293" loading="lazy" alt="Resumo com IA das últimas 24 horas: rede estável, um aparelho novo, uma queda de 43 minutos e uma troca de IP">
     </div>
 
-    <p class="note-wide center reveal">Antes de qualquer envio, IPs, MACs, hostnames e apelidos são <strong class="t-text">mascarados</strong>. A IA usa a sua chave da OpenAI: <a class="t-link" href="#chave-ia">veja como ativar</a>.</p>
+    <p class="note-wide center reveal">Antes de qualquer envio, IPs, MACs, hostnames e apelidos são <strong class="t-text">mascarados</strong>. Você escolhe o provedor: <a class="t-link" href="#chave-ia">veja como ativar</a>.</p>
   </div>
 </section>
 
-<section id="chave-ia">
+<section class="band" id="chave-ia">
   <div class="wrap">
     <div class="section-head reveal">
-      <span class="eyebrow">Inteligência artificial · opcional</span>
-      <h2>Ative a IA com a sua chave da OpenAI</h2>
-      <p>Os recursos de IA (identificar dispositivos, analisar a segurança, resumir eventos e o Assistente) usam <strong class="t-text">a sua própria chave da API da OpenAI</strong>. Sem chave, todo o resto do NetInventory funciona normalmente; só as opções de IA ficam desabilitadas.</p>
+      <span class="eyebrow">Ativar a IA · opcional</span>
+      <h2>Escolha o provedor de IA, inclusive grátis ou local</h2>
+      <p>Os recursos de IA funcionam com seis provedores. Sem IA configurada, todo o resto do NetInventory funciona normalmente; só as opções de IA ficam desabilitadas.</p>
     </div>
 
-    <div class="alert-tip alert reveal" role="note">
-      <svg class="t-link icon"><use href="/icons.svg#i-sparkles"/></svg>
-      <span>No primeiro acesso, o NetInventory mostra este passo a passo automaticamente. Se você clicar em <strong class="t-text">Agora não</strong>, dá para cadastrar a chave depois em <strong class="t-text">Configurações → Inteligência artificial (OpenAI)</strong>.</span>
+    <div class="providers reveal">
+      <article class="provider"><strong>Google Gemini</strong><span class="prov-tag free">Grátis no AI Studio</span><p>Chave em <a class="t-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a>.</p></article>
+      <article class="provider"><strong>OpenRouter</strong><span class="prov-tag free">Modelos gratuitos</span><p>Chave em <a class="t-link" href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>.</p></article>
+      <article class="provider"><strong>Groq</strong><span class="prov-tag free">Camada gratuita</span><p>Chave em <a class="t-link" href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a>.</p></article>
+      <article class="provider"><strong>Ollama</strong><span class="prov-tag free">100% local, sem chave</span><p>Roda no seu computador: nenhum dado sai da rede. <a class="t-link" href="https://ollama.com" target="_blank" rel="noopener">ollama.com</a></p></article>
+      <article class="provider"><strong>OpenAI (ChatGPT)</strong><span class="prov-tag">Pago por uso</span><p>Chave em <a class="t-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com</a>, cobrada à parte do ChatGPT Plus.</p></article>
+      <article class="provider"><strong>Personalizado</strong><span class="prov-tag">Compatível com OpenAI</span><p>Qualquer API no formato da OpenAI: informe a URL base e o modelo.</p></article>
     </div>
 
-    <div class="items-start split">
-      <div class="grid-1 mt-0 config-grid">
-        <div class="config-card reveal">
-          <h3><span class="num">1</span>Entre na plataforma da OpenAI</h3>
-          <p>Acesse <a class="t-link" href="https://platform.openai.com" target="_blank" rel="noopener">platform.openai.com</a> e faça login, ou crie uma conta.</p>
-          <p class="m-0"><strong class="t-text">Importante:</strong> a API é cobrada à parte da assinatura do ChatGPT Plus. Adicione créditos em <a class="t-link" href="https://platform.openai.com/settings/organization/billing" target="_blank" rel="noopener">Settings → Billing</a>; sem saldo, a chave não funciona.</p>
-        </div>
-        <div class="config-card reveal">
-          <h3><span class="num">2</span>Crie uma chave secreta</h3>
-          <p>Em <a class="t-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">API keys</a>, clique em <strong class="t-text">Create new secret key</strong>, dê um nome (ex.: NetInventory) e crie.</p>
-          <p class="m-0">Copie a chave, que começa com <code>sk-</code>. <strong class="t-text">Ela só aparece uma vez</strong>: se perder, crie outra.</p>
-        </div>
-        <div class="config-card reveal">
-          <h3><span class="num">3</span>Cole no NetInventory</h3>
-          <p>Cole a chave no aviso que aparece no primeiro acesso, ou em <strong class="t-text">Configurações</strong>, e clique em <strong class="t-text">Salvar</strong>.</p>
-          <p class="m-0">O NetInventory testa a chave na OpenAI antes de salvar. Se estiver errada ou sem créditos, ele avisa na hora.</p>
-        </div>
-      </div>
+    <div class="items-start mt-48 split">
+      <ol class="steps-list reveal">
+        <li><strong>Abra Assistente → Configuração da IA.</strong> Só o administrador vê essa tela. No primeiro acesso, o NetInventory já mostra esse passo a passo.</li>
+        <li><strong>Escolha o provedor e o modelo.</strong> Cada provedor vem com um modelo recomendado preenchido.</li>
+        <li><strong>Cole a chave e clique em Salvar.</strong> O NetInventory testa a chave no provedor antes de salvar e avisa na hora se estiver errada ou sem créditos. No Ollama, basta a URL local.</li>
+      </ol>
       <figure class="m-0 reveal">
-        <img class="modal-shot" src="screens/ai-modal.webp" width="768" height="858" alt="Aviso Ative os recursos de IA, com os três passos para obter a chave da OpenAI e o campo para colá-la">
-        <figcaption class="note-center">O aviso que aparece no primeiro acesso</figcaption>
+        <img class="shot-wide" src="screens/ai-card.webp" width="1400" height="673" loading="lazy" alt="Card Configuração da IA com a IA ativa no Ollama local: campos Provedor, Chave da API, Modelo e URL base da API e o botão Salvar">
+        <figcaption class="note-center">Configuração da IA usando o Ollama, sem chave e sem internet</figcaption>
       </figure>
     </div>
 
-    <div class="mt-48 reveal">
-      <h3 class="h-sub tight">Para trocar ou remover a chave depois</h3>
-      <p class="t-muted mb-18">Em <strong class="t-text">Configurações → Inteligência artificial (OpenAI)</strong> você vê se a IA está ativa (com os 4 últimos caracteres da chave), cola uma chave nova, escolhe o modelo ou remove a chave.</p>
-      <img class="shot-wide" src="screens/ai-card.webp" width="1692" height="357" alt="Card Inteligência artificial em Configurações, com os campos Chave da API e Modelo">
-    </div>
-
-    <ul class="grid-auto mt-32 checks reveal">
+    <ul class="grid-auto mt-48 checks reveal">
       <li><svg class="icon"><use href="/icons.svg#i-check"/></svg><span><strong>Dados mascarados:</strong> IPs, MACs, hostnames e apelidos são substituídos antes de qualquer envio.</span></li>
-      <li><svg class="icon"><use href="/icons.svg#i-check"/></svg><span><strong>Só quando você pede:</strong> nenhuma chamada automática, e respostas em cache por 24 h para não pagar duas vezes.</span></li>
+      <li><svg class="icon"><use href="/icons.svg#i-check"/></svg><span><strong>Só quando você pede:</strong> nenhuma chamada automática, e análises em cache por 24 h para não pagar duas vezes.</span></li>
       <li><svg class="icon"><use href="/icons.svg#i-check"/></svg><span><strong>Chave protegida:</strong> fica criptografada no servidor e nunca volta ao navegador.</span></li>
-      <li><svg class="icon"><use href="/icons.svg#i-check"/></svg><span><strong>Custo na sua conta:</strong> o uso é cobrado pela OpenAI direto na sua conta; o NetInventory não cobra nada pela IA.</span></li>
+      <li><svg class="icon"><use href="/icons.svg#i-check"/></svg><span><strong>Custo transparente:</strong> a tela Uso e limites mostra tokens, chamadas e o custo estimado; o NetInventory não cobra nada pela IA.</span></li>
     </ul>
   </div>
 </section>
 
-<section class="next-page" aria-label="Próxima página">
+<div class="page-nav" role="navigation" aria-label="Páginas do site">
   <div class="wrap">
-    <a class="next-card reveal" href="/ferramentas"><span class="eyebrow">Próximo</span><strong>Ferramentas</strong><span class="next-desc">ARP e port scan, SNMP, Wake-on-LAN, DHCP, DNS, rotas e checagem de segurança no NetInventory.</span><span class="next-arrow" aria-hidden="true">→</span></a>
+    <a class="pn prev" href="/" rel="prev"><span class="pn-label">Anterior</span><span class="pn-title"><span class="pn-arrow" aria-hidden="true">←</span>Início</span></a>
+    <a class="pn next" href="/ferramentas" rel="next"><span class="pn-label">Próxima</span><span class="pn-title">Ferramentas<span class="pn-arrow" aria-hidden="true">→</span></span></a>
   </div>
-</section>
+</div>
 </main>
 
 <footer>

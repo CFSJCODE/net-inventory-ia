@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { EquipmentView } from "@/components/equipment/equipment-view";
 import { listEquipment } from "@/app/actions/equipment-actions";
+import { PageHeader } from "@/components/page-header";
 
 export const metadata: Metadata = {
   title: "Equipamentos",
@@ -13,9 +14,9 @@ export default async function EquipmentPage() {
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-6 px-3 py-8">
-      <p className="text-sm text-muted-foreground">
+      <PageHeader>
         Cadastre os switches e roteadores gerenciáveis e acompanhe o hardware e cada porta em tempo real via SNMP.
-      </p>
+      </PageHeader>
       <EquipmentView initialEquipment={result.ok ? result.data : undefined} />
     </div>
   );

@@ -46,7 +46,7 @@ const PAGES: Record<string, PageMeta> = {
   "/account": { title: "Minha conta", icon: UserIcon },
 };
 
-function metaFor(pathname: string): PageMeta {
+export function metaFor(pathname: string): PageMeta {
   if (PAGES[pathname]) return PAGES[pathname];
   if (pathname.startsWith("/equipment/")) return { title: "Detalhes do equipamento", icon: RouterIcon };
   if (pathname.startsWith("/devices/")) return { title: "Detalhes do dispositivo", icon: CpuIcon };

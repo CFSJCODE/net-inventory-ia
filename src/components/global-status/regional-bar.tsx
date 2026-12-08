@@ -21,7 +21,7 @@ export function RegionalBar({ services, onOpen }: { services: StatusServiceRow[]
   const tone = stripTone(services);
   const toneStyle = SERVICE_STATUS_STYLE[tone];
   return (
-    <div className="flex flex-col overflow-hidden rounded-xl border bg-card text-sm text-muted-foreground sm:flex-row sm:items-center">
+    <div className="flex flex-col overflow-hidden rounded-xl border glass text-sm text-muted-foreground sm:flex-row sm:items-center">
       <span className={cn("flex shrink-0 items-center gap-2 border-b px-4 py-2 text-xs font-semibold tracking-wide sm:self-stretch sm:border-r sm:border-b-0 sm:px-3 sm:py-0", toneStyle.text)}>
         <span className={cn("h-1.5 w-1.5 rounded-full", toneStyle.dot, STATUS_DOT_PULSE[tone])} />
         INTERNET NO BRASIL

@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { getAiStatus } from "@/app/actions/ai-actions";
@@ -16,11 +16,17 @@ export type AiBlockedReason = "role" | "key";
  * A IA está pronta para este usuário? Precisa da chave cadastrada E de um perfil com "ai.use".
  * blocked diz o motivo quando não está (null enquanto o status carrega ou quando está tudo certo).
  */
+const noopSubscribe = () => () => {};
+
 export function useAiAccess() {
   const { data: ai } = useAiStatus();
   const allowed = useCan("ai.use");
-  const blocked: AiBlockedReason | null = !allowed ? "role" : ai && !ai.configured ? "key" : null;
-  return { ai, ready: allowed && !!ai?.configured, blocked };
+  // O HTML do servidor sai sempre sem o status da IA. Se o cache do cliente já tiver o status na hidratação,
+  // o React não corrige atributos divergentes (botões e campo ficariam "disabled" para sempre): só libera depois de hidratar.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const status = hydrated ? ai : undefined;
+  const blocked: AiBlockedReason | null = !allowed ? "role" : status && !status.configured ? "key" : null;
+  return { ai: status, ready: allowed && !!status?.configured, blocked };
 }
 
 /** Aviso no lugar de um recurso de IA indisponível, com o motivo certo. */

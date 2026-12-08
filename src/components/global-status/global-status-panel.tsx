@@ -98,7 +98,7 @@ function Counters({ services }: { services: StatusServiceRow[] }) {
 function IncidentTicker({ incidents, external, onOpen }: { incidents: StatusIncidentRow[]; external: ReadonlySet<string>; onOpen: (slug: string) => void }) {
   if (!incidents.length) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border bg-card px-4 py-2.5 text-sm text-muted-foreground">
+      <div className="flex items-center gap-3 rounded-xl border glass px-4 py-2.5 text-sm text-muted-foreground">
         <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
         Nenhum incidente aberto nos provedores monitorados nem detectado pelas medições.
       </div>
@@ -136,7 +136,7 @@ function IncidentTicker({ incidents, external, onOpen }: { incidents: StatusInci
   // Conteúdo duplicado para a rolagem emendar; a duração cresce com o número de itens.
   const duration = Math.max(30, incidents.length * 12);
   return (
-    <div className="flex items-center overflow-hidden rounded-xl border bg-card text-sm text-muted-foreground">
+    <div className="flex items-center overflow-hidden rounded-xl border glass text-sm text-muted-foreground">
       <span className="z-10 flex shrink-0 items-center gap-2 self-stretch border-r bg-card px-3 text-xs font-semibold tracking-wide text-red-400">
         <span className="h-1.5 w-1.5 animate-dot-critical rounded-full bg-red-500" />
         AO VIVO · {incidents.length}

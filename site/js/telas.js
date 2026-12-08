@@ -3,14 +3,16 @@
   const tabs = document.getElementById("tabs");
   if (!tabs) return;
   const SHOTS = [
-    { id: "inicio", label: "Início", url: "/", caption: "Tela inicial com o resumo da rede e um atalho para cada menu do painel, agora em vidro com micro-interações." },
-    { id: "login", label: "Login", url: "/login", caption: "Acesso protegido por usuário e senha. No primeiro acesso você cria o administrador." },
-    { id: "inventario", label: "Inventário", url: "/inventory", caption: "Todos os dispositivos da rede com tipo, fabricante, status, IPv4, IPv6 e MAC. Busca, filtros e scan sob demanda." },
+    { id: "inicio", label: "Início", url: "/", caption: "A tela inicial resume a rede em três números (dispositivos, online agora e ligações fora do ar) e leva a cada menu do painel." },
+    { id: "inventario", label: "Inventário", url: "/inventory", caption: "Todos os dispositivos da rede com tipo, fabricante, status, IPv4, IPv6 e MAC. Busca, filtros, scan sob demanda e identificação com IA." },
     { id: "topologia", label: "Topologia", url: "/topology", caption: "Mapa interativo a partir do gateway. Ligações monitoradas ficam verdes ou vermelhas em tempo real." },
-    { id: "ligacoes", label: "Ligações", url: "/topology/links", caption: "Cadastre os links importantes da rede: cada um é testado a cada 30 segundos, com latência e tempo fora do ar." },
-    { id: "historico", label: "Histórico", url: "/history", caption: "Linha do tempo de tudo o que mudou: dispositivos novos, mudanças de IP e hostname, quedas e retornos — com resumo por IA." },
+    { id: "ligacoes", label: "Ligações", url: "/topology/links", caption: "Os links importantes da rede: cada um é testado a cada 30 segundos, com latência e tempo fora do ar." },
+    { id: "dispositivo", label: "Dispositivo", url: "/devices/…", caption: "Detalhes de cada aparelho: apelido, tipo, onde está ligado, notas, portas abertas e análise de segurança." },
+    { id: "equipamento", label: "Equipamento", url: "/equipment/…", caption: "Switches e roteadores por SNMP: erros e descartes por porta, latência até o switch e até o gateway, na mesma linha do tempo." },
+    { id: "status", label: "Status global", url: "/status", caption: "Status oficial de nuvens, CDNs, IA e plataformas, com latência, rota e incidentes, para saber se o problema é seu ou do serviço." },
+    { id: "historico", label: "Histórico", url: "/history", caption: "Linha do tempo de tudo o que mudou: dispositivos novos, mudanças de IP e hostname, quedas e retornos, com resumo por IA." },
+    { id: "alertas", label: "Alertas", url: "/alerts", caption: "Alertas por e-mail com limites de CPU, memória, temperatura, latência e perda de pacotes para cada equipamento vigiado." },
     { id: "users", label: "Usuários", url: "/users", caption: "Um acesso para cada pessoa da equipe, com perfil de Administrador, Operador ou Visualizador. Desativar bloqueia na hora, sem apagar." },
-    { id: "dispositivo", label: "Dispositivo", url: "/devices/…", caption: "Detalhes de cada equipamento: apelido, tipo, notas, portas abertas e análise de segurança." },
   ];
   const img = document.getElementById("shot");
   const panel = document.getElementById("shot-panel");

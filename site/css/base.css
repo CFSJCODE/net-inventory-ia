@@ -18,6 +18,22 @@
   --mono: "Geist Mono", ui-monospace, monospace;
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --nav-h: 64px;
+  /* Escala tipográfica proporcional (razão 1,25 a partir de 16 px) e espaçamento na grade de 8 px. */
+  --fs-sm: 14px;
+  --fs-0: 16px;
+  --fs-1: 20px;
+  --fs-2: 25px;
+  --fs-3: 31px;
+  --fs-4: 39px;
+  --fs-5: 49px;
+  --fs-6: 61px;
+  --sp-1: 8px;
+  --sp-2: 16px;
+  --sp-3: 24px;
+  --sp-4: 32px;
+  --sp-6: 48px;
+  --sp-8: 64px;
+  --sp-12: 96px;
 }
 
 * { box-sizing: border-box; }
@@ -43,18 +59,22 @@ main { display: block; }
 .icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 [hidden] { display: none !important; }
 
-/* Tipografia e seções */
-h1 { font-size: clamp(36px, 6vw, 64px); line-height: 1.08; letter-spacing: -.025em; margin: 22px auto 18px; max-width: 16ch; font-weight: 700; }
+/* Tipografia e seções: o título é o primeiro ponto de leitura; depois a linha de apoio (lead) e só então o conteúdo. */
+h1 { font-size: clamp(var(--fs-4), 6vw, 64px); line-height: 1.08; letter-spacing: -.025em; margin: 22px auto 18px; max-width: 16ch; font-weight: 700; }
 h1 em { font-style: normal; color: var(--primary); white-space: nowrap; }
-h2, .page-title { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; letter-spacing: -.02em; margin: 10px 0 14px; max-width: none; font-weight: 700; }
-section { padding: 96px 0; }
+h1.page-title { font-size: clamp(var(--fs-4), 5.4vw, var(--fs-6)); line-height: 1.06; max-width: 18ch; margin: var(--sp-2) 0 var(--sp-3); }
+h2 { font-size: clamp(var(--fs-3), 4vw, var(--fs-5)); line-height: 1.1; letter-spacing: -.022em; margin: 10px 0 var(--sp-2); max-width: 22ch; font-weight: 700; text-wrap: balance; }
+h1, h3 { text-wrap: balance; }
+section { padding: var(--sp-12) 0; }
 section[id] { scroll-margin-top: calc(var(--nav-h) + 24px); }
 main > section:first-child:not(.hero) { padding-top: 72px; }
 /* Faixas alternadas: o tom aparece e some em degradê, sem linha dura de borda. */
 .band { background: linear-gradient(180deg, transparent, color-mix(in oklab, var(--bg-2) 55%, transparent) 14%, color-mix(in oklab, var(--bg-2) 55%, transparent) 86%, transparent); }
 .eyebrow { color: var(--primary); font-weight: 600; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
-.section-head { max-width: 680px; margin-bottom: 48px; }
-.section-head p { color: var(--muted); margin: 0; }
+.section-head { max-width: 760px; margin-bottom: var(--sp-6); }
+.section-head p { color: var(--muted); margin: 0; font-size: clamp(17px, 1.8vw, var(--fs-1)); line-height: 1.55; max-width: 62ch; text-wrap: pretty; }
+.section-head.center p { margin-inline: auto; }
+.center h2, .center h1 { margin-inline: auto; }
 .center { text-align: center; margin-inline: auto; }
 code { font-family: var(--mono); font-size: .92em; background: rgba(255, 255, 255, .07); padding: 2px 6px; border-radius: 6px; }
 
@@ -149,17 +169,18 @@ td code { white-space: nowrap; }
 .config-card ol, .config-card ul { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
 .grid-auto { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 
-/* Próxima página (no fim de cada página) */
-.next-page { padding: 24px 0 96px; }
-.next-card {
-  display: grid; grid-template-columns: 1fr auto; grid-template-areas: "eyebrow arrow" "title arrow" "desc arrow";
-  gap: 4px 24px; align-items: center; padding: 28px 32px; text-decoration: none; border-radius: var(--radius);
-}
-.next-card .eyebrow { grid-area: eyebrow; }
-.next-card strong { grid-area: title; font-size: 22px; }
-.next-desc { grid-area: desc; color: var(--muted); font-size: 15px; }
-.next-arrow { grid-area: arrow; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; color: var(--primary); font-size: 22px; background: var(--primary-soft); border: 1px solid color-mix(in oklab, var(--primary) 25%, transparent); transition: transform .25s var(--ease-out); }
-.next-card:hover .next-arrow { transform: translateX(4px); }
+/* Navegação entre páginas (fim de cada página): só tipografia, sem caixa. Anterior à esquerda, próxima à direita. */
+.page-nav { padding: var(--sp-4) 0 var(--sp-8); }
+.page-nav .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+.pn { display: flex; flex-direction: column; gap: 4px; min-height: 44px; padding: var(--sp-1) 0; text-decoration: none; width: fit-content; max-width: 100%; }
+.pn.next { grid-column: 2; justify-self: end; text-align: right; }
+.pn-label { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.pn-title { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-2); font-weight: 700; letter-spacing: -.015em; color: var(--text); transition: color .2s var(--ease-out); }
+.pn.next .pn-title { justify-content: flex-end; }
+.pn-arrow { color: var(--primary); transition: transform .25s var(--ease-out); }
+.pn:hover .pn-title { color: var(--primary); }
+.pn.next:hover .pn-arrow { transform: translateX(4px); }
+.pn.prev:hover .pn-arrow { transform: translateX(-4px); }
 
 /* Rodapé */
 footer { padding: 32px 0 40px; color: var(--muted); font-size: 13px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .25)); }
@@ -204,7 +225,10 @@ footer a:hover { color: var(--primary); }
 @media (max-width: 600px) {
   section { padding: 64px 0; }
   .hide-sm { display: none; }
-  .next-card { padding: 22px; }
+  .page-nav .wrap { grid-template-columns: 1fr; }
+  .pn.next { grid-column: 1; justify-self: start; text-align: left; }
+  .pn.next .pn-title { justify-content: flex-start; }
+  .pn-title { font-size: var(--fs-1); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

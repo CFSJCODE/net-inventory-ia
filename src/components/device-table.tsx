@@ -250,7 +250,7 @@ export function DeviceTable({ devices }: { devices: DeviceListItem[] }) {
         </div>
       )}
 
-      <div className="rounded-md border">
+      <div className="glass overflow-hidden rounded-xl border">
         <Table>
           <TableHeader>
             <TableRow>

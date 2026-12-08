@@ -98,8 +98,8 @@
   // desliza conforme a página rola. Um cálculo por quadro (requestAnimationFrame), só nos elementos
   // visíveis, escrevendo variáveis usadas em transform (sem layout nem repintura).
   if (reduceMotion) return;
-  const GLASS = "nav .wrap, .feature, .step, .config-card, .role, .author, .req, .free, .download, .next-card, .faq-panel";
-  const TILT = ".feature, .step, .role, .next-card";
+  const GLASS = "nav .wrap, .feature, .step, .config-card, .provider, .role, .author, .req, .free, .download, .faq-panel";
+  const TILT = ".feature, .step, .role";
   const MAX_TILT = 4; // graus
   const visible = new Set([navGlass]);
   const vis = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target))));

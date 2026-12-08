@@ -26,7 +26,7 @@ export function DiagnosisBar({ data, onOpen }: { data: GlobalStatusData; onOpen:
   if (!d.headline || !d.scope) return null;
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-sm" aria-label="Diagnóstico">
+    <section className="flex flex-col gap-3 rounded-xl border glass p-4 text-sm" aria-label="Diagnóstico">
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn("rounded-md border px-2 py-0.5 text-xs font-semibold tracking-wide", SCOPE_TONE[d.scope])}>{SCOPE_LABEL[d.scope]}</span>
         <span className="font-medium">{d.headline}.</span>
