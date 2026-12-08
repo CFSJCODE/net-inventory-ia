@@ -96,8 +96,8 @@ function SectionCard({ section }: { section: Section }) {
 function Stat({ label, value, tone }: { label: string; value: number; tone?: "ok" | "bad" }) {
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-xs text-muted-foreground">{label}</span>
-      <span className={tone === "bad" && value > 0 ? "text-2xl font-semibold text-destructive" : tone === "ok" ? "text-2xl font-semibold text-primary" : "text-2xl font-semibold"}>
+      <span className="text-sm text-muted-foreground">{label}</span>
+      <span className={tone === "bad" && value > 0 ? "text-4xl font-semibold tabular-nums tracking-tight text-destructive" : tone === "ok" ? "text-4xl font-semibold tabular-nums tracking-tight text-primary" : "text-4xl font-semibold tabular-nums tracking-tight"}>
         {value.toLocaleString("pt-BR")}
       </span>
     </div>
@@ -122,11 +122,11 @@ export function HomeOverview({ role, summary }: { role: UserRole | null; summary
     <>
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-3 text-xl">
-            <Image src="/logo.png" alt="" width={28} height={28} className="shrink-0" />
-            Bem-vindo ao NetInventory
+          <CardTitle className="flex items-center gap-3 text-3xl font-semibold tracking-tight">
+            <Image src="/logo.png" alt="" width={36} height={36} className="shrink-0" />
+            <h1>Bem-vindo ao NetInventory</h1>
           </CardTitle>
-          <CardDescription className="max-w-3xl">
+          <CardDescription className="max-w-3xl text-base leading-relaxed">
             Inventário, mapa e monitoramento da sua rede local num só painel. O NetInventory descobre sozinho os
             dispositivos da rede, acompanha quem está online, desenha a topologia e avisa quando algo muda.
           </CardDescription>
@@ -145,7 +145,7 @@ export function HomeOverview({ role, summary }: { role: UserRole | null; summary
       </Card>
 
       <div className="flex flex-col gap-1">
-        <h2 className="text-base font-semibold tracking-tight">Menus do painel</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Menus do painel</h2>
         <p className="text-sm text-muted-foreground">Cada seção da barra lateral, e o que você encontra nela.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

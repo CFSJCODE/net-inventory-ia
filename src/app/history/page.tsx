@@ -3,6 +3,7 @@ import { EventTimeline } from "@/components/event-timeline";
 import { UrlPagination } from "@/components/device-pagination";
 import { AiSummaryCard } from "@/components/ai/ai-summary-card";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
 
 const PAGE_SIZE = 20;
 
@@ -26,9 +27,9 @@ export default async function HistoryPage({ searchParams }: { searchParams: Prom
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-3 py-8">
       <div>
-        <p className="text-sm text-muted-foreground">
+        <PageHeader>
           Eventos da rede: novos dispositivos, mudanças de IP/hostname, status online/offline e ligações que caíram ou voltaram.
-        </p>
+        </PageHeader>
       </div>
 
       {page === 1 && <AiSummaryCard />}

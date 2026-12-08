@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser, getSession } from "@/lib/auth/server";
 import { UserProvider } from "@/components/auth/user-provider";
 import { NotificationsListener } from "@/components/notifications-listener";
+import { GlassLight } from "@/components/glass-light";
 
 const openSans = Open_Sans({
   variable: "--font-sans",
@@ -53,6 +54,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Suspense fallback={null}>
             <TopLoadingBar />
           </Suspense>
+          <GlassLight />
           {!user ? (
             children
           ) : (
@@ -63,7 +65,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <AppSidebar username={user.username} />
             {/* min-w-0: sem isso o conteúdo cresce com tabelas largas e a página inteira rola na horizontal. */}
             <SidebarInset className="min-w-0">
-              <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4">
+              <header className="glass-bar flex h-14 shrink-0 items-center gap-2 border-b px-4">
                 <SidebarTrigger />
                 <Separator orientation="vertical" className="h-4" />
                 <PageTitle />

@@ -87,10 +87,15 @@
   --sidebar-ring: oklch(42% 0.17 149.579);
   /* Vidro, movimento e estados de sensor/alerta (usados em toda a interface). */
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --glass-alpha: 88%;
-  --glass-sheen: oklch(1 0 0 / 55%);
-  --glow-1: oklch(72.3% 0.219 149.579 / 6%);
-  --glow-2: oklch(62% 0.2 255 / 5%);
+  --glass-alpha: 66%;
+  --glow-1: oklch(72.3% 0.219 149.579 / 9%);
+  --glow-2: oklch(62% 0.2 255 / 8%);
+  --lg-blur: blur(20px) saturate(180%);
+  --lg-sheen: radial-gradient(120% 90% at 20% -20%, oklch(1 0 0 / 70%), transparent 55%), linear-gradient(180deg, oklch(1 0 0 / 45%), transparent 42%);
+  --lg-spot: oklch(1 0 0 / 55%);
+  --lg-depth: inset 0 1px 0 oklch(1 0 0 / 90%), inset 0 -24px 40px -36px oklch(0 0 0 / 8%), 0 1px 2px oklch(0 0 0 / 6%), 0 18px 40px -26px oklch(0.2 0.03 265 / 22%), 0 44px 96px -60px oklch(0.2 0.03 265 / 26%);
+  --lg-depth-up: inset 0 1px 0 oklch(1 0 0 / 95%), inset 0 0 0 1px color-mix(in oklab, var(--primary) 10%, transparent), 0 2px 4px oklch(0 0 0 / 6%), 0 26px 52px -30px oklch(0.2 0.03 265 / 28%), 0 56px 110px -56px color-mix(in oklab, var(--primary) 22%, transparent);
+  --lg-field: inset 0 1px 2px oklch(0 0 0 / 7%), inset 0 -1px 0 oklch(1 0 0 / 80%);
   --sensor-idle: #808080;
   --sensor-reading: #0080ff;
   --sensor-alert: #ffc83d;
@@ -129,9 +134,14 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(72.3% 0.219 149.579);
-  --glass-sheen: oklch(1 0 0 / 4%);
-  --glow-1: oklch(72.3% 0.219 149.579 / 7%);
-  --glow-2: oklch(62% 0.2 255 / 6%);
+  --glass-alpha: 52%;
+  --glow-1: oklch(72.3% 0.219 149.579 / 12%);
+  --glow-2: oklch(62% 0.2 255 / 9%);
+  --lg-sheen: radial-gradient(120% 90% at 20% -20%, oklch(1 0 0 / 7%), transparent 55%), linear-gradient(180deg, oklch(1 0 0 / 4%), transparent 42%);
+  --lg-spot: oklch(1 0 0 / 8%);
+  --lg-depth: inset 0 1px 0 oklch(1 0 0 / 9%), inset 0 -34px 56px -44px oklch(0 0 0 / 40%), 0 1px 2px oklch(0 0 0 / 14%), 0 22px 48px -30px oklch(0 0 0 / 50%), 0 56px 120px -64px oklch(0 0 0 / 55%);
+  --lg-depth-up: inset 0 1px 0 oklch(1 0 0 / 14%), inset 0 0 0 1px color-mix(in oklab, var(--primary) 8%, transparent), 0 2px 4px oklch(0 0 0 / 14%), 0 30px 60px -32px oklch(0 0 0 / 55%), 0 60px 120px -56px color-mix(in oklab, var(--primary) 16%, transparent);
+  --lg-field: inset 0 1px 2px oklch(0 0 0 / 28%), inset 0 -1px 0 oklch(1 0 0 / 4%);
 }
 
 @layer base {
@@ -190,12 +200,32 @@
 /* Tokens (--ease-out-soft, --glass-*, --glow-*, --sensor-*) ficam em :root e .dark, no topo do arquivo. */
 
 
-/* Card de vidro: fundo do tema a 88% + leve brilho no topo + desfoque do que está atrás. */
+/* Liquid glass: o mesmo material do site e do console .NET. Tinta translúcida + desfoque 20 px e
+   saturação 180 % (refração), quina de cima iluminada, base quase invisível (o vidro se funde ao fundo) e
+   sombras longas em camadas. A profundidade vai em --tw-shadow para somar ao anel (ring-1) dos cards. O
+   brilho especular (::after) é posicionado a cada quadro por <GlassLight /> e só se move por transform. */
 @utility glass {
+  position: relative;
+  isolation: isolate;
   background-color: color-mix(in oklab, var(--card) var(--glass-alpha), transparent);
-  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 40%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  backdrop-filter: blur(10px) saturate(140%);
+  background-image: var(--lg-sheen);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  --tw-shadow: var(--lg-depth);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  &::after {
+    content: "";
+    position: absolute;
+    left: -300px;
+    top: -300px;
+    width: 600px;
+    height: 600px;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, var(--lg-spot), transparent);
+    transform: translate3d(var(--hx, 90px), var(--hy, -60px), 0);
+    will-change: transform;
+  }
 }
 
 /* Navegadores sem backdrop-filter: card opaco, como antes. */
@@ -205,15 +235,23 @@
   }
 }
 
-/* Card clicável inteiro (link ou botão esticado com after:inset-0): sobe 2 px e ganha sombra no hover. */
+/* Barras do painel (menu lateral e cabeçalho): vidro mais fino, colado às bordas da janela. */
+@utility glass-bar {
+  background-color: color-mix(in oklab, var(--background) 58%, transparent);
+  background-image: var(--lg-sheen);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+
+/* Card clicável inteiro (link ou botão esticado com after:inset-0): sobe e inclina para o mouse
+   (--rx/--ry calculados em tempo real por <GlassLight />), com a sombra de vidro elevado. */
 @utility card-interactive {
   transition:
-    box-shadow 250ms var(--ease-out-soft),
-    transform 250ms var(--ease-out-soft);
+    box-shadow 300ms var(--ease-out-soft),
+    transform 300ms var(--ease-out-soft);
   &:hover {
-    transform: translateY(-2px);
-    /* Via --tw-shadow para somar ao anel (ring-1) do card em vez de substituí-lo. */
-    --tw-shadow: 0 14px 32px -18px oklch(0 0 0 / 55%);
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
+    --tw-shadow: var(--lg-depth-up);
   }
   &:active {
     transform: translateY(0) scale(0.99);
@@ -312,4 +350,39 @@ html[data-navigating] [data-page] {
 [data-sonner-toast] {
   -webkit-backdrop-filter: blur(10px) saturate(140%);
   backdrop-filter: blur(10px) saturate(140%);
+}
+
+/* ------------------------------------------------------------------ Vidro em todo o painel
+   Sem mudar layout: a área de conteúdo deixa o fundo com brilho aparecer, o menu lateral e o cabeçalho
+   viram vidro fino, campos ficam rebaixados e o botão principal ganha relevo (mesmo verde de sempre). */
+
+[data-slot="sidebar-inset"] {
+  background-color: transparent;
+}
+[data-slot="sidebar-inner"] {
+  background-color: color-mix(in oklab, var(--sidebar) 62%, transparent);
+  background-image: var(--lg-sheen);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+[data-slot="sidebar-container"] {
+  box-shadow: 18px 0 48px -40px oklch(0 0 0 / 60%);
+}
+[data-slot="input"],
+[data-slot="select-trigger"],
+textarea {
+  box-shadow: var(--lg-field);
+}
+[data-slot="button"][data-variant="default"] {
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 28%), inset 0 -2px 0 oklch(0 0 0 / 12%), 0 8px 22px -14px var(--primary);
+}
+[data-slot="select-content"],
+[data-slot="dropdown-menu-content"],
+[data-slot="popover-content"],
+[data-slot="dialog-content"] {
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+[data-slot="table-row"] {
+  transition: background-color 200ms var(--ease-out-soft);
 }
