@@ -85,6 +85,16 @@
   --sidebar-accent-foreground: oklch(20% 0.006 285.885);
   --sidebar-border: oklch(0 0 0 / 10%);
   --sidebar-ring: oklch(42% 0.17 149.579);
+  /* Vidro, movimento e estados de sensor/alerta (usados em toda a interface). */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-alpha: 88%;
+  --glass-sheen: oklch(1 0 0 / 55%);
+  --glow-1: oklch(72.3% 0.219 149.579 / 6%);
+  --glow-2: oklch(62% 0.2 255 / 5%);
+  --sensor-idle: #808080;
+  --sensor-reading: #0080ff;
+  --sensor-alert: #ffc83d;
+  --sensor-critical: #ff1744;
 }
 
 .dark {
@@ -119,6 +129,9 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(72.3% 0.219 149.579);
+  --glass-sheen: oklch(1 0 0 / 4%);
+  --glow-1: oklch(72.3% 0.219 149.579 / 7%);
+  --glow-2: oklch(62% 0.2 255 / 6%);
 }
 
 @layer base {
@@ -127,6 +140,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Fundo com dois brilhos fixos e sutis: dão profundidade ao vidro dos cards. */
+    background-image:
+      radial-gradient(60vw 50vh at 100% 0%, var(--glow-1), transparent 70%),
+      radial-gradient(55vw 45vh at 0% 100%, var(--glow-2), transparent 70%);
+    background-attachment: fixed;
   }
   html {
     @apply font-sans;
@@ -169,33 +187,8 @@
    Polimento por cima do visual existente: nenhum layout muda. Os cards ficam semitransparentes (88%)
    com desfoque de 10 px, sobre um fundo com dois brilhos fixos e bem sutis que dão profundidade. */
 
-:root {
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --glass-alpha: 88%;
-  --glass-sheen: oklch(1 0 0 / 55%);
-  --glow-1: oklch(72.3% 0.219 149.579 / 6%);
-  --glow-2: oklch(62% 0.2 255 / 5%);
-  /* Cores dos estados de sensor e dos pulsos de alerta. */
-  --sensor-idle: #808080;
-  --sensor-reading: #0080ff;
-  --sensor-alert: #ffc83d;
-  --sensor-critical: #ff1744;
-}
+/* Tokens (--ease-out-soft, --glass-*, --glow-*, --sensor-*) ficam em :root e .dark, no topo do arquivo. */
 
-.dark {
-  --glass-sheen: oklch(1 0 0 / 4%);
-  --glow-1: oklch(72.3% 0.219 149.579 / 7%);
-  --glow-2: oklch(62% 0.2 255 / 6%);
-}
-
-@layer base {
-  body {
-    background-image:
-      radial-gradient(60vw 50vh at 100% 0%, var(--glow-1), transparent 70%),
-      radial-gradient(55vw 45vh at 0% 100%, var(--glow-2), transparent 70%);
-    background-attachment: fixed;
-  }
-}
 
 /* Card de vidro: fundo do tema a 88% + leve brilho no topo + desfoque do que está atrás. */
 @utility glass {
