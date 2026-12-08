@@ -6,6 +6,7 @@
     <base href="/" />
     <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('ni-theme') === 'light' ? 'light' : 'dark');</script>
     <link rel="stylesheet" href="@Assets["console.css"]" />
+    <link rel="stylesheet" href="@Assets["glass.css"]" />
     <link rel="icon" type="image/png" href="@Assets["logo.png"]" />
     <HeadOutlet />
 </head>
@@ -16,6 +17,7 @@
         <button class="dismiss" aria-label="Fechar aviso">×</button>
     </div>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script src="@Assets["glass.js"]" defer></script>
     <script>
         document.addEventListener('click', function (e) {
             var btn = e.target.closest('#theme-toggle');

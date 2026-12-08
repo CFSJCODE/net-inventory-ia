@@ -1,0 +1,197 @@
+/* Liquid glass 3D do painel — camada carregada depois de console.css.
+   Muda só o material (cor, transparência, bordas, sombras e movimento); nenhum tamanho, espaçamento
+   ou posição do layout original. Mesmo vidro do site: tinta translúcida + desfoque 20 px e saturação
+   180 %, quina de cima mais clara (luz), base quase invisível (o vidro se funde ao fundo), sombras
+   longas em camadas. O brilho especular (::after) segue uma fonte de luz calculada a cada quadro por
+   glass.js (mouse, giroscópio ou rolagem) e só se move por transform. */
+
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ambient-1: rgb(34 197 94 / 13%);
+  --ambient-2: rgb(56 132 255 / 9%);
+  --lg-tint: color-mix(in oklab, var(--surface) 52%, transparent);
+  --lg-tint-strong: color-mix(in oklab, var(--surface) 70%, transparent);
+  --lg-chrome: color-mix(in oklab, var(--canvas) 58%, transparent);
+  --lg-blur: blur(20px) saturate(180%);
+  --lg-rim: rgb(255 255 255 / 6%);
+  --lg-rim-top: rgb(255 255 255 / 15%);
+  --lg-rim-bottom: rgb(255 255 255 / 2.5%);
+  --lg-sheen:
+    radial-gradient(120% 90% at 20% -20%, rgb(255 255 255 / 7%), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 4%), transparent 42%);
+  --lg-spot: rgb(255 255 255 / 8%);
+  --lg-depth:
+    inset 0 1px 0 rgb(255 255 255 / 9%),
+    inset 0 -34px 56px -44px rgb(0 0 0 / 40%),
+    0 1px 2px rgb(0 0 0 / 14%),
+    0 22px 48px -30px rgb(0 0 0 / 50%),
+    0 56px 120px -64px rgb(0 0 0 / 55%);
+  --lg-depth-up:
+    inset 0 1px 0 rgb(255 255 255 / 14%),
+    inset 0 0 0 1px rgb(34 197 94 / 8%),
+    inset 0 -34px 56px -44px rgb(0 0 0 / 40%),
+    0 2px 4px rgb(0 0 0 / 14%),
+    0 30px 60px -32px rgb(0 0 0 / 55%),
+    0 60px 120px -56px rgb(34 197 94 / 16%);
+  --lg-field: rgb(255 255 255 / 3.5%);
+  --lg-field-depth: inset 0 1px 2px rgb(0 0 0 / 28%), inset 0 -1px 0 rgb(255 255 255 / 4%);
+}
+:root[data-theme="light"] {
+  --ambient-1: rgb(22 163 74 / 10%);
+  --ambient-2: rgb(56 132 255 / 8%);
+  --lg-tint: rgb(255 255 255 / 62%);
+  --lg-tint-strong: rgb(255 255 255 / 78%);
+  --lg-chrome: rgb(255 255 255 / 60%);
+  --lg-rim: rgb(0 0 0 / 7%);
+  --lg-rim-top: rgb(255 255 255 / 95%);
+  --lg-rim-bottom: rgb(0 0 0 / 9%);
+  --lg-sheen:
+    radial-gradient(120% 90% at 20% -20%, rgb(255 255 255 / 70%), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 45%), transparent 42%);
+  --lg-spot: rgb(255 255 255 / 55%);
+  --lg-depth:
+    inset 0 1px 0 rgb(255 255 255 / 90%),
+    inset 0 -24px 40px -36px rgb(0 0 0 / 8%),
+    0 1px 2px rgb(0 0 0 / 6%),
+    0 18px 40px -26px rgb(15 23 42 / 22%),
+    0 44px 96px -60px rgb(15 23 42 / 26%);
+  --lg-depth-up:
+    inset 0 1px 0 rgb(255 255 255 / 95%),
+    inset 0 0 0 1px rgb(22 163 74 / 10%),
+    0 2px 4px rgb(0 0 0 / 6%),
+    0 26px 52px -30px rgb(15 23 42 / 28%),
+    0 56px 110px -56px rgb(22 163 74 / 22%);
+  --lg-field: rgb(255 255 255 / 70%);
+  --lg-field-depth: inset 0 1px 2px rgb(0 0 0 / 7%), inset 0 -1px 0 rgb(255 255 255 / 80%);
+}
+
+/* Fundo com luz ambiente: é o que o vidro desfoca e refrata. Fixo, então não repinta ao rolar. */
+body {
+  background:
+    radial-gradient(60vw 50vh at 8% -10%, var(--ambient-1), transparent 70%),
+    radial-gradient(55vw 55vh at 100% 105%, var(--ambient-2), transparent 70%),
+    var(--canvas);
+  background-attachment: fixed;
+}
+
+/* ── Moldura do console: barra lateral, cabeçalho e rodapé em vidro ── */
+.app-sidebar {
+  background: var(--lg-sheen), var(--lg-chrome);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  border-right-color: var(--lg-rim);
+  box-shadow: inset -1px 0 0 rgb(255 255 255 / 3%), 18px 0 48px -40px rgb(0 0 0 / 60%);
+}
+.app-header {
+  background: var(--lg-chrome);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  border-bottom-color: var(--lg-rim);
+  box-shadow: inset 0 -1px 0 rgb(255 255 255 / 2%), 0 14px 32px -28px rgb(0 0 0 / 55%);
+}
+.app-footer { border-top-color: var(--lg-rim); }
+.app-nav a, .sidebar-action, .sidebar-trigger, .nav-group > summary {
+  transition: transform .2s var(--ease-out), background-color .2s var(--ease-out), box-shadow .2s var(--ease-out), color .2s var(--ease-out);
+}
+.app-nav a:hover, .sidebar-action:hover, .nav-group > summary:hover {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 8px 18px -12px rgb(0 0 0 / 55%);
+  transform: translateX(2px);
+}
+.app-nav a:active, .sidebar-action:active, .sidebar-trigger:active { transform: scale(.97); transition-duration: 60ms; }
+
+/* ── Superfícies de vidro: painéis, cartões de números e métricas, cartão de login ── */
+.panel, .stat-card, .metric, .login-card {
+  position: relative; overflow: hidden; isolation: isolate;
+  background: var(--lg-sheen), var(--lg-tint);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  border-color: var(--lg-rim); border-top-color: var(--lg-rim-top); border-bottom-color: var(--lg-rim-bottom);
+  box-shadow: var(--lg-depth);
+  transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), border-color .3s var(--ease-out);
+}
+/* Brilho especular que acompanha a luz. */
+.panel::after, .stat-card::after, .metric::after, .login-card::after {
+  content: ""; position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--lg-spot), transparent);
+  transform: translate3d(var(--hx, 90px), var(--hy, -60px), 0);
+  will-change: transform;
+}
+/* Hover: o cartão sobe e inclina para o mouse (--rx/--ry calculados em tempo real). */
+.stat-card:hover, .metric:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
+  box-shadow: var(--lg-depth-up);
+  border-top-color: color-mix(in oklab, var(--accent) 34%, var(--lg-rim-top));
+}
+.panel:hover { box-shadow: var(--lg-depth-up); }
+
+/* Tabelas e caixas internas: vidro mais fino, sem bordas duras. */
+.data-table th { background: rgb(255 255 255 / 2.5%); border-top-color: var(--lg-rim); border-bottom-color: var(--lg-rim); }
+.data-table td, .sensor-row { border-bottom-color: var(--lg-rim); }
+.data-table tbody tr { transition: background-color .2s var(--ease-out); }
+.code-box { background: var(--lg-field); border-color: var(--lg-rim); box-shadow: var(--lg-field-depth); }
+.notice { border-top-color: rgb(255 255 255 / 10%); box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%); }
+
+/* ── Campos e botões: vidro rebaixado (campo) e tecla em relevo (botão) ── */
+input, select {
+  background: var(--lg-field);
+  border-color: var(--lg-rim); border-bottom-color: var(--input-line);
+  box-shadow: var(--lg-field-depth);
+  transition: border-color .2s var(--ease-out), box-shadow .2s var(--ease-out), background-color .2s var(--ease-out);
+}
+input:focus, select:focus {
+  border-color: color-mix(in oklab, var(--accent) 60%, transparent);
+  box-shadow: var(--lg-field-depth), 0 0 0 4px var(--accent-soft);
+}
+input[type=checkbox], input.sidebar-toggle { box-shadow: none; }
+.button {
+  transition: transform .2s var(--ease-out), box-shadow .2s var(--ease-out), background-color .2s var(--ease-out), border-color .2s var(--ease-out);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+}
+.button:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 10%), 0 10px 22px -14px rgb(0 0 0 / 60%); }
+.button:active { transform: translateY(0) scale(.98); transition-duration: 60ms; }
+.button.primary {
+  background: linear-gradient(180deg, rgb(255 255 255 / 18%), transparent 55%), var(--accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), inset 0 -2px 0 rgb(0 0 0 / 12%), 0 10px 26px -14px var(--accent);
+}
+.button.primary:hover {
+  background: linear-gradient(180deg, rgb(255 255 255 / 24%), transparent 55%), var(--accent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%), inset 0 -2px 0 rgb(0 0 0 / 12%), 0 16px 34px -14px var(--accent);
+}
+
+/* ── Login: a foto se dissolve no fundo e o cartão flutua sobre a luz ambiente ── */
+.login-intro {
+  -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent);
+  mask-image: linear-gradient(90deg, #000 72%, transparent);
+}
+.login-form-region {
+  background:
+    radial-gradient(48% 42% at 54% 30%, rgb(34 197 94 / 22%), transparent 70%),
+    radial-gradient(40% 36% at 40% 78%, rgb(56 132 255 / 16%), transparent 70%),
+    radial-gradient(70% 55% at 50% 50%, var(--ambient-1), transparent 75%);
+}
+.login-card {
+  border-radius: 24px; background: var(--lg-sheen), var(--lg-tint-strong);
+  box-shadow: var(--lg-depth), 0 0 0 1px rgb(255 255 255 / 2%), 0 50px 110px -40px rgb(34 197 94 / 28%);
+  animation: glass-rise .4s var(--ease-out) both;
+}
+/* Quina de luz no topo do cartão, que some nas pontas. */
+.login-card::before {
+  content: ""; position: absolute; left: 32px; right: 32px; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 50%) 30%, rgb(255 255 255 / 16%) 70%, transparent);
+}
+.intro-features > li { transition: transform .3s var(--ease-out); }
+.intro-features > li:hover { transform: translateX(4px); }
+@keyframes glass-rise { from { opacity: 0; transform: translateY(12px) scale(.985); } to { opacity: 1; transform: none; } }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel, .stat-card, .metric { background: var(--lg-sheen), var(--surface); }
+  .login-card { background: var(--lg-sheen), var(--surface); }
+  .app-sidebar { background: var(--sidebar); }
+  .app-header { background: var(--canvas); }
+}
+@media (max-width: 900px) {
+  .login-intro { -webkit-mask-image: none; mask-image: none; }
+  .app-shell:has(.sidebar-toggle:checked) .app-sidebar { background: var(--lg-sheen), var(--lg-tint-strong); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat-card:hover, .metric:hover, .button:hover, .button:active, .app-nav a:hover, .sidebar-action:hover,
+  .nav-group > summary:hover, .intro-features > li:hover { transform: none; }
+  .login-card { animation: none; }
+}
