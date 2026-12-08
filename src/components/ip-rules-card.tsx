@@ -248,6 +248,7 @@ export function IpRulesCard() {
                             className="h-7 w-7 text-muted-foreground hover:text-destructive"
                             onClick={() => handleDeleteRule(rule.id)}
                             title="Excluir regra"
+                            aria-label="Excluir regra"
                           >
                             <Trash2 size={13} />
                           </Button>
