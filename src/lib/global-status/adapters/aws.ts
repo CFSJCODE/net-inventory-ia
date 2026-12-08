@@ -7,7 +7,13 @@ import { worstStatus, type NormalizedComponent, type NormalizedIncident, type Of
  * A AWS publica eventos por região, não um estado global. Cada evento traz `status`: "3" = interrupção do
  * serviço, "2" = desempenho degradado, "1" = informativo e "0" = resolvido. Interrupções em poucas regiões
  * deixam o card como degradado (a AWS inteira não caiu); só vira fora do ar quando `REGIONS_FOR_DOWN` ou mais
- * regiões estão em interrupção ao mesmo tempo. Cada região afetada aparece como um componente.
+ * regiões estão em interrupção ao mesmo tempo (uma falha nessa largura pesa, mesmo fora do Brasil: é sinal
+ * de algo sistêmico na AWS, não só de uma região distante). Cada região afetada aparece como um componente.
+ *
+ * Nem toda região publicada afeta quem está aqui: um evento isolado em `ap-southeast-1` não muda a navegação
+ * de quem sai pela AWS a partir do Brasil. Só `RELEVANT_AWS_REGIONS` (a região do Brasil e as que hospedam
+ * serviços globais da AWS) deixa o card degradado; o resto aparece listado nos incidentes, mas o card
+ * permanece "Operando" com a frase "Incidente em outra região: não afeta a sua navegação e os seus serviços".
  */
 
 export interface AwsEvent {
@@ -23,6 +29,13 @@ export interface AwsEvent {
 export const AWS_PAGE_URL = "https://health.aws.amazon.com/health/status";
 /** Regiões em interrupção ao mesmo tempo para o card ir a "fora do ar". */
 export const REGIONS_FOR_DOWN = 3;
+/**
+ * Regiões cujo evento pode afetar a navegação daqui: `sa-east-1` (São Paulo, a região da AWS no Brasil),
+ * `us-east-1` (onde vive o plano de controle de serviços globais da AWS, como IAM, Route 53 e CloudFront)
+ * e `global` (evento sem região própria). Qualquer outra região listada pela AWS é "outra região" para
+ * quem navega a partir do Brasil.
+ */
+export const RELEVANT_AWS_REGIONS = new Set(["sa-east-1", "us-east-1", "global"]);
 /** Janela de eventos resolvidos que ainda vale mostrar no histórico. */
 const RECENT_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -90,10 +103,15 @@ export function parseAwsEvents(data: unknown, now = new Date()): OfficialSnapsho
   }
   const components = Array.from(byRegion.values());
   const down = components.filter((c) => c.status === "DOWN").length;
-  const status: ServiceStatus = down >= REGIONS_FOR_DOWN ? "DOWN" : components.length ? "DEGRADED" : "OK";
-  const description = components.length
-    ? `Eventos em ${components.length} ${components.length > 1 ? "regiões" : "região"}`
-    : "Todos os serviços operando normalmente";
+  // A largura (quantas regiões, quaisquer que sejam) decide "fora do ar"; só a região importa para "degradado".
+  const relevant = components.filter((c) => RELEVANT_AWS_REGIONS.has(c.externalId));
+  const status: ServiceStatus = down >= REGIONS_FOR_DOWN ? "DOWN" : relevant.length ? "DEGRADED" : "OK";
+  const description =
+    status !== "OK"
+      ? `Eventos em ${components.length} ${components.length > 1 ? "regiões" : "região"}`
+      : components.length
+        ? "Incidente em outra região: não afeta a sua navegação e os seus serviços"
+        : "Todos os serviços operando normalmente";
   const incidents = events.map((e) => toIncident(e, now)).filter((i): i is NormalizedIncident => i !== null);
   return { status, description, components, incidents };
 }

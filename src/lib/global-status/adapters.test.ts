@@ -142,6 +142,24 @@ describe("Amazon Web Services", () => {
     expect(down(REGIONS_FOR_DOWN + 1)).toBe("DOWN");
   });
 
+  it("evento numa região fora do Brasil não degrada o card, só avisa que não afeta a navegação", () => {
+    const snap = parseAwsEvents([event("ap-southeast-1", "2")], now);
+    expect(snap.status).toBe("OK");
+    expect(snap.description).toBe("Incidente em outra região: não afeta a sua navegação e os seus serviços");
+    expect(snap.incidents).toHaveLength(1);
+  });
+
+  it("sa-east-1, us-east-1 e eventos sem região (globais) continuam degradando o card", () => {
+    expect(parseAwsEvents([event("sa-east-1", "2")], now).status).toBe("DEGRADED");
+    expect(parseAwsEvents([event("us-east-1", "2")], now).status).toBe("DEGRADED");
+    expect(parseAwsEvents([event("global", "2")], now)).toMatchObject({ status: "DEGRADED" });
+  });
+
+  it("3 regiões fora do Brasil em interrupção simultânea ainda vira fora do ar: largura pesa mesmo distante", () => {
+    const snap = parseAwsEvents(["eu-west-1", "ap-south-1", "ap-southeast-1"].map((r) => event(r, "3")), now);
+    expect(snap.status).toBe("DOWN");
+  });
+
   it("evento informativo ou resolvido não muda o card; o resolvido recente fica no histórico e o antigo não", () => {
     const resolvedRecent = event("sa-east-1", "0", { event_log: [{ summary: "Resolved", status: 0, timestamp: Date.parse("2026-11-13T00:00:00Z") / 1000 }] });
     const resolvedOld = event("us-east-1", "0", { date: sec("2026-08-01T00:00:00Z"), event_log: [{ summary: "Resolved", status: 0, timestamp: Date.parse("2026-08-02T00:00:00Z") / 1000 }] });

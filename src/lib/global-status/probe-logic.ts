@@ -851,7 +851,15 @@ export function windowVerdict(kind: ProbeKind, trail: readonly WindowSample[], w
   // Com histórico deste horário: um p95 dentro do que é comum nesta hora nos outros dias não é degradação.
   const hourly = latencyLimit([...seasonalP95]);
   if (hourly && stats.p95Ms <= hourly.limit) return null;
-  return { status: "DEGRADED", reason: `p95 ${stats.ratio.toFixed(1).replace(".", ",")}× a mediana das 100 medições anteriores (${Math.round(stats.p95Ms)} ms)` };
+  return { status: "DEGRADED", reason: `${WINDOW_TRIGGER_MARK}${stats.ratio.toFixed(1).replace(".", ",")}× a mediana das 100 medições anteriores (${Math.round(stats.p95Ms)} ms)` };
+}
+
+/** Começo do motivo do gatilho da janela (acima): nenhuma outra regra de `evaluateTarget` escreve "p95 ...". */
+const WINDOW_TRIGGER_MARK = "p95 ";
+
+/** Alvo "degradado" só pelo gatilho da janela deslizante, sem falha, perda ou latência "ruim" por trás. */
+function isWindowTriggered(target: Pick<TargetState, "status" | "reason">): boolean {
+  return target.status === "DEGRADED" && !!target.reason && target.reason.startsWith(WINDOW_TRIGGER_MARK);
 }
 
 /**
@@ -994,9 +1002,21 @@ export interface TickOutcome {
   targetUpdates: { id: string; data: TargetUpdate }[];
   /** Um resumo por serviço que teve resultado no passo; `at` é a medição mais nova dele. */
   services: { serviceId: string; sourceType: string; at: Date; summary: ServiceSummary }[];
+  /** Se este passo reconheceu 3+ serviços sem relação "degradados" só pelo gatilho da janela e desfez isso (ver `recordTick`). */
+  correlatedWindowEvent: boolean;
 }
 
-/** Aplica os resultados de um passo ao estado em memória e monta as gravações (`recordResult` e `summarizeService`). */
+/**
+ * Aplica os resultados de um passo ao estado em memória e monta as gravações (`recordResult` e
+ * `summarizeService`).
+ *
+ * Depois de gravar, olha todos os alvos (não só os deste passo): se o gatilho da janela deixou
+ * `SERVICES_FOR_LOCAL_CAUSE` ou mais serviços sem relação "degradados" ao mesmo tempo, cada um pelo seu
+ * próprio motivo estatístico, a causa mais provável não são vários provedores falhando juntos por
+ * coincidência, e sim um pico deste servidor (processo ou rede) — mesmo raciocínio de `decideConnectivity`
+ * para quedas. Nesse caso o gatilho é desfeito em todos eles (o medido desde antes inclusive), voltando ao
+ * "ok" que tinham fora da janela.
+ */
 export function recordTick(
   targets: ReadonlyMap<string, TargetState>,
   record: readonly Measurement[],
@@ -1005,23 +1025,44 @@ export function recordTick(
   seasonal: ReadonlyMap<string, SeasonalBase> = new Map(),
 ): TickOutcome {
   const next = new Map(targets);
-  const rows: CheckRow[] = [];
-  const targetUpdates: TickOutcome["targetUpdates"] = [];
   const touched = new Map<string, { sourceType: string; at: Date }>();
+  const updates = new Map<string, TargetUpdate>();
+  const order: string[] = [];
+  const rows: CheckRow[] = [];
+  let latest: Date | null = null;
+
+  const setUpdate = (id: string, data: TargetUpdate) => {
+    if (!updates.has(id)) order.push(id);
+    updates.set(id, data);
+  };
+
   for (const m of record) {
     const state = next.get(m.target.id);
     if (!state) continue;
     const recorded = recordResult(state, m.result, m.at, baselines.get(state.id), windowSize, seasonal.get(state.id));
     next.set(state.id, recorded.state);
     if (recorded.row) rows.push(recorded.row);
-    targetUpdates.push({ id: state.id, data: recorded.update });
+    setUpdate(state.id, recorded.update);
     const seen = touched.get(state.serviceId);
     touched.set(state.serviceId, { sourceType: state.sourceType, at: seen && seen.at > m.at ? seen.at : m.at });
+    if (!latest || m.at > latest) latest = m.at;
   }
+
+  const windowTriggeredServices = new Set([...next.values()].filter(isWindowTriggered).map((t) => t.serviceId));
+  const correlatedWindowEvent = record.length > 0 && windowTriggeredServices.size >= SERVICES_FOR_LOCAL_CAUSE;
+  if (correlatedWindowEvent && latest) {
+    for (const [id, state] of next) {
+      if (!isWindowTriggered(state)) continue;
+      next.set(id, { ...state, status: "OK", reason: null });
+      setUpdate(id, { status: "OK", statusReason: null, lastCheckAt: latest, lastLatencyMs: state.lastLatencyMs, lastError: null });
+    }
+  }
+
+  const targetUpdates = order.map((id) => ({ id, data: updates.get(id)! }));
   // O resumo olha todos os alvos do serviço, não só os medidos agora; o Map preserva a ordem do catálogo.
   const all = [...next.values()];
   const services = Array.from(touched, ([serviceId, info]) => ({ serviceId, ...info, summary: summarizeService(all.filter((t) => t.serviceId === serviceId)) }));
-  return { targets: next, rows, targetUpdates, services };
+  return { targets: next, rows, targetUpdates, services, correlatedWindowEvent };
 }
 
 // ---------------------------------------------------------------- janelas de 5 min, linha de base e limpeza

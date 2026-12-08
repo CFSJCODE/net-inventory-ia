@@ -1710,8 +1710,55 @@ describe("recordTick", () => {
   it("sem nada a gravar não produz nada, e ignora medição de alvo que não está mais na lista", () => {
     const w = world();
     const states = byId(w.all);
-    expect(recordTick(states, [], new Map())).toEqual({ targets: states, rows: [], targetUpdates: [], services: [] });
+    expect(recordTick(states, [], new Map())).toEqual({ targets: states, rows: [], targetUpdates: [], services: [], correlatedWindowEvent: false });
     expect(recordTick(states, [measured(target({ id: "sumiu" }), up())], new Map()).rows).toEqual([]);
+  });
+
+  describe("pico correlacionado (fase 7)", () => {
+    const stable = (n: number, ms: number) => Array.from({ length: n }, () => ({ ok: true, latencyMs: ms, lossPct: null }));
+    // Trilha pronta para degradar pelo gatilho da janela com só mais uma medição de 80 ms (igual ao teste de windowVerdict acima).
+    const aboutToTrigger = (t: TargetState) => ({ ...t, trail: [...stable(100, 20), ...stable(9, 80)], status: "OK" as const, reason: null });
+    const w = world();
+
+    it("3+ serviços sem relação degradados só pelo gatilho da janela no mesmo passo voltam a ok", () => {
+      const states = byId(w.all.map((t) => (["github-tcp", "cloudflare-tcp", "netflix-tcp"].includes(t.id) ? aboutToTrigger(t) : t)));
+      const record = [measured(states.get("github-tcp")!, up(80), T0), measured(states.get("cloudflare-tcp")!, up(80), T0 + SEC), measured(states.get("netflix-tcp")!, up(80), T0 + 2 * SEC)];
+      const outcome = recordTick(states, record, new Map(), 10);
+      expect(outcome.correlatedWindowEvent).toBe(true);
+      for (const id of ["github-tcp", "cloudflare-tcp", "netflix-tcp"]) {
+        expect(outcome.targets.get(id)).toMatchObject({ status: "OK", reason: null });
+        expect(outcome.targetUpdates.find((u) => u.id === id)!.data).toMatchObject({ status: "OK", statusReason: null });
+      }
+    });
+
+    it("menos de 3 serviços: cada um fica degradado normalmente, sem o evento correlacionado", () => {
+      const states = byId(w.all.map((t) => (["github-tcp", "cloudflare-tcp"].includes(t.id) ? aboutToTrigger(t) : t)));
+      const record = [measured(states.get("github-tcp")!, up(80), T0), measured(states.get("cloudflare-tcp")!, up(80), T0)];
+      const outcome = recordTick(states, record, new Map(), 10);
+      expect(outcome.correlatedWindowEvent).toBe(false);
+      expect(outcome.targets.get("github-tcp")).toMatchObject({ status: "DEGRADED" });
+      expect(outcome.targets.get("cloudflare-tcp")).toMatchObject({ status: "DEGRADED" });
+    });
+
+    it("também desfaz num serviço já degradado pela janela num passo anterior, sem medição neste", () => {
+      const states = byId(w.all.map((t) => (t.id === "whatsapp-tcp" ? { ...t, status: "DEGRADED" as const, reason: "p95 3,0× a mediana das 100 medições anteriores (60 ms)", lastLatencyMs: 60 } : ["github-tcp", "cloudflare-tcp"].includes(t.id) ? aboutToTrigger(t) : t)));
+      const record = [measured(states.get("github-tcp")!, up(80), T0), measured(states.get("cloudflare-tcp")!, up(80), T0 + 2 * SEC)];
+      const outcome = recordTick(states, record, new Map(), 10);
+      expect(outcome.correlatedWindowEvent).toBe(true);
+      // Não foi medido neste passo, mas a hora usada é a da medição mais nova do passo, e a última latência real não se perde.
+      expect(outcome.targets.get("whatsapp-tcp")).toMatchObject({ status: "OK", reason: null, lastLatencyMs: 60 });
+      expect(outcome.targetUpdates.find((u) => u.id === "whatsapp-tcp")!.data).toEqual({ status: "OK", statusReason: null, lastCheckAt: new Date(T0 + 2 * SEC), lastLatencyMs: 60, lastError: null });
+    });
+
+    it("um serviço de verdade fora do ar junto não é desfeito: só o gatilho da janela é", () => {
+      const down3 = { ...w.instagram.tcp, ring: [check(false), check(false), check(false)], status: "DOWN" as const, reason: "3 falhas seguidas" };
+      const states = byId(w.all.map((t) => (t.id === down3.id ? down3 : ["github-tcp", "cloudflare-tcp", "netflix-tcp"].includes(t.id) ? aboutToTrigger(t) : t)));
+      const record = [measured(states.get("github-tcp")!, up(80), T0), measured(states.get("cloudflare-tcp")!, up(80), T0), measured(states.get("netflix-tcp")!, up(80), T0), measured(down3, down(), T0)];
+      const outcome = recordTick(states, record, new Map(), 10);
+      expect(outcome.correlatedWindowEvent).toBe(true);
+      expect(outcome.targets.get("github-tcp")).toMatchObject({ status: "OK", reason: null });
+      expect(outcome.targets.get("instagram-tcp")).toMatchObject({ status: "DOWN", reason: "4 falhas seguidas" });
+    });
   });
 });
 
