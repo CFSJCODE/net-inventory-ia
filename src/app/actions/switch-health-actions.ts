@@ -29,6 +29,13 @@ export interface SwitchHealthView {
   stepMs: number;
   series: SeriesPoint[];
   correlation: { lan: Correlation; gateway: Correlation };
+  /**
+   * Última rodada com erro em todo o histórico guardado (7 dias), não só na janela: diz se uma janela limpa é
+   * o normal da rede ou um intervalo entre episódios. null quando não há nenhuma.
+   */
+  lastErrorAt: number | null;
+  /** Início do histórico guardado (rodada mais antiga), para dizer "nenhum erro desde ...". */
+  historySince: number | null;
   /** Portas na janela (os dados por porta ficam 48 h: em 7 dias, cobre as últimas 48 h). */
   ports: PortWindow[];
   samples: number;
@@ -48,7 +55,7 @@ export async function getSwitchHealth(equipmentId: string, rangeHours: number): 
     const range = (SWITCH_HEALTH_RANGES as readonly number[]).includes(rangeHours) ? (rangeHours as SwitchHealthRange) : 1;
     const to = Date.now();
     const from = to - range * 3_600_000;
-    const [settings, rows, portRows] = await Promise.all([
+    const [settings, rows, portRows, lastError, oldest] = await Promise.all([
       getSwitchHealthSettings(),
       prisma.switchHealthSample.findMany({
         where: { equipmentId, at: { gte: new Date(from) } },
@@ -59,6 +66,8 @@ export async function getSwitchHealth(equipmentId: string, rangeHours: number): 
         where: { equipmentId, at: { gte: new Date(from) } },
         select: { ifIndex: true, name: true, inErrors: true, outErrors: true, inDiscards: true, outDiscards: true, crcErrors: true, errorsPerMin: true, utilPct: true },
       }),
+      prisma.switchHealthSample.findFirst({ where: { equipmentId, errorsPerMin: { gt: 0 } }, orderBy: { at: "desc" }, select: { at: true } }),
+      prisma.switchHealthSample.findFirst({ where: { equipmentId }, orderBy: { at: "asc" }, select: { at: true } }),
     ]);
     const { stepMs, points } = bucketSeries(rows, from, to);
     const live = latestHealth(equipmentId);
@@ -83,6 +92,8 @@ export async function getSwitchHealth(equipmentId: string, rangeHours: number): 
       stepMs,
       series: points,
       correlation: correlations(rows),
+      lastErrorAt: lastError?.at.getTime() ?? null,
+      historySince: oldest?.at.getTime() ?? null,
       ports: portWindows(portRows),
       samples: rows.length,
     };
