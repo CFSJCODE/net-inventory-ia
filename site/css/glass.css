@@ -64,8 +64,9 @@ nav::before {
 }
 nav.scrolled::before { opacity: 1; }
 /* Rolando, o vidro do menu fica mais denso para o texto de trás não competir com os links. */
-nav.scrolled .wrap { background: var(--lg-sheen), color-mix(in oklab, var(--bg) 78%, transparent); }
-nav.scrolled .wrap { box-shadow: var(--lg-depth), 0 26px 60px -28px rgba(0, 0, 0, .75), 0 18px 50px -26px color-mix(in oklab, var(--primary) 22%, transparent); }
+nav.scrolled .wrap {
+  background: var(--lg-sheen), color-mix(in oklab, var(--bg) 78%, transparent);
+  box-shadow: var(--lg-depth), 0 26px 60px -28px rgba(0, 0, 0, .75), 0 18px 50px -26px color-mix(in oklab, var(--primary) 22%, transparent); }
 nav.scrolled .wrap::before { opacity: 1; }
 .nav-actions { display: flex; gap: 8px; align-items: center; }
 
