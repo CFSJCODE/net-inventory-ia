@@ -194,11 +194,26 @@ export interface Correlation {
   latencyWithErrorsMs: number | null;
   latencyWithoutErrorsMs: number | null;
   minutesWithErrors: number;
-  /** "inverse": a latência cai quando os erros sobem (r <= -0,4); não indica que os erros pesem na latência. */
-  verdict: "insufficient" | "none" | "inverse" | "weak" | "moderate" | "strong";
+  /** Latência de todas as rodadas com medida: média, p95 e pico. Úteis mesmo sem erro (linha de base). */
+  latencyAvgMs: number | null;
+  latencyP95Ms: number | null;
+  latencyMaxMs: number | null;
+  /**
+   * "clean": rodadas suficientes e nenhuma com erro; sem variação nos erros o r de Pearson não existe
+   * (divisão por zero), e isso é o estado saudável, não falta de dado.
+   * "inverse": a latência cai quando os erros sobem (r <= -0,4); não indica que os erros pesem na latência. */
+  verdict: "insufficient" | "clean" | "none" | "inverse" | "weak" | "moderate" | "strong";
 }
 
 const mean = (v: number[]) => (v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null);
+
+/** Percentil pelo método do posto mais próximo (nearest-rank), arredondado a 0,1. */
+export function percentile(v: number[], p: number): number | null {
+  if (!v.length) return null;
+  const sorted = [...v].sort((a, b) => a - b);
+  const rank = Math.min(sorted.length, Math.max(1, Math.ceil((p / 100) * sorted.length)));
+  return Math.round(sorted[rank - 1] * 10) / 10;
+}
 
 /**
  * Relação entre os erros de interface e a latência na mesma janela. Um r alto e a latência dos minutos com
@@ -212,7 +227,8 @@ export function correlate(points: CorrelationPoint[]): Correlation {
   const without = pairs.filter((p) => p.errorsPerMin === 0).map((p) => p.latencyMs);
   let verdict: Correlation["verdict"] = "insufficient";
   if (pairs.length >= 10) {
-    if (!withErr.length || r === null) verdict = "none";
+    if (!withErr.length) verdict = "clean";
+    else if (r === null) verdict = "none";
     else {
       // Só r positivo diz que a latência sobe com os erros; negativo forte vira "inverse".
       verdict = r >= 0.7 ? "strong" : r >= 0.4 ? "moderate" : r >= 0.2 ? "weak" : r <= -0.4 ? "inverse" : "none";
@@ -224,6 +240,9 @@ export function correlate(points: CorrelationPoint[]): Correlation {
     latencyWithErrorsMs: mean(withErr),
     latencyWithoutErrorsMs: mean(without),
     minutesWithErrors: withErr.length,
+    latencyAvgMs: mean(pairs.map((p) => p.latencyMs)),
+    latencyP95Ms: percentile(pairs.map((p) => p.latencyMs), 95),
+    latencyMaxMs: pairs.length ? Math.round(Math.max(...pairs.map((p) => p.latencyMs)) * 10) / 10 : null,
     verdict,
   };
 }

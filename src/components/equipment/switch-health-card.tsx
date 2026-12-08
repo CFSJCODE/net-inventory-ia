@@ -130,6 +130,7 @@ function HealthChart({ points, from, to, threshold }: { points: SeriesPoint[]; f
 
 const VERDICT: Record<Correlation["verdict"], string> = {
   insufficient: "Poucas rodadas para concluir (mínimo 10).",
+  clean: "Sem erros na janela: nada a correlacionar. Este é o estado saudável.",
   none: "Sem relação: a latência não acompanha os erros.",
   inverse: "Relação inversa: a latência cai quando os erros sobem, então os erros não explicam a latência.",
   weak: "Relação fraca entre erros e latência.",
@@ -138,18 +139,37 @@ const VERDICT: Record<Correlation["verdict"], string> = {
 };
 
 function CorrelationBlock({ title, c }: { title: string; c: Correlation }) {
+  // Sem erro nenhum, a série de erros é constante (zero) e o r de Pearson não existe: dizer isso, não "—".
+  const rText = c.verdict === "clean" ? "não se aplica" : c.r === null ? "—" : c.r.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (
-    <div className="flex flex-col gap-1 rounded-md border p-3">
+    <div className={cn("flex flex-col gap-1 rounded-md border p-3", c.verdict === "clean" && "border-emerald-500/30")}>
       <span className="text-xs text-muted-foreground">{title}</span>
-      <span className="text-lg font-semibold tabular-nums">r = {c.r === null ? "—" : c.r.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-      <span className="text-sm">{VERDICT[c.verdict]}</span>
+      <span className="text-lg font-semibold tabular-nums">
+        r = <span className={cn(c.verdict === "clean" && "text-base font-medium text-emerald-400")}>{rText}</span>
+      </span>
+      <span className={cn("text-sm", c.verdict === "clean" && "text-emerald-400")}>{VERDICT[c.verdict]}</span>
       <span className="text-xs text-muted-foreground">
         {c.minutesWithErrors > 0
           ? `Latência média de ${fmt(c.latencyWithErrorsMs)} ms nas ${c.minutesWithErrors} rodadas com erro e de ${fmt(c.latencyWithoutErrorsMs)} ms nas demais (${c.samples} rodadas).`
-          : `${c.samples} rodadas com latência medida, nenhuma com erro.`}
+          : c.verdict === "clean"
+            ? `${c.samples} rodadas com latência medida e zero erros de interface: os picos de latência desta janela vêm de outro lugar (carga, Wi-Fi, operadora), não da switch.`
+            : `${c.samples} rodadas com latência medida, nenhuma com erro.`}
       </span>
+      {c.samples > 0 && (
+        <span className="text-xs tabular-nums text-muted-foreground">
+          Latência na janela: média {fmt(c.latencyAvgMs)} ms · p95 {fmt(c.latencyP95Ms)} ms · pico {fmt(c.latencyMaxMs)} ms
+        </span>
+      )}
     </div>
   );
+}
+
+function ErrorHistoryNote({ view }: { view: SwitchHealthView }) {
+  if (view.lastErrorAt !== null) {
+    return <p className="text-xs text-muted-foreground md:col-span-2">Último erro de interface registrado: {dateTime(view.lastErrorAt)} (histórico de 7 dias).</p>;
+  }
+  if (view.historySince === null) return null;
+  return <p className="text-xs text-muted-foreground md:col-span-2">Nenhum erro de interface desde {dateTime(view.historySince)}, início do histórico guardado (7 dias).</p>;
 }
 
 // ---------------------------------------------------------------- configuração
@@ -300,6 +320,7 @@ function SwitchHealthBody({ view, worst, canManage }: { view: SwitchHealthView; 
       <div className="grid gap-3 md:grid-cols-2">
         <CorrelationBlock title="Erros × latência até a switch (LAN)" c={view.correlation.lan} />
         <CorrelationBlock title="Erros × latência até o gateway" c={view.correlation.gateway} />
+        <ErrorHistoryNote view={view} />
       </div>
 
       <div className="flex flex-col gap-2">

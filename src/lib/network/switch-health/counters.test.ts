@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeRates, correlate, counterDelta, pearson, portHealth, totalsOf, type RawPortCounters, type RawSnapshot } from "./counters";
+import { computeRates, correlate, counterDelta, pearson, percentile, portHealth, totalsOf, type RawPortCounters, type RawSnapshot } from "./counters";
 import { bucketSeries, portWindows } from "./series";
 
 const counters = (over: Partial<RawPortCounters> = {}): RawPortCounters => ({
@@ -102,9 +102,22 @@ describe("correlação", () => {
     expect(correlate(points)).toMatchObject({ r: -1, verdict: "inverse" });
   });
 
-  it("sem erro nenhum não há relação; poucos pontos é insuficiente", () => {
-    expect(correlate(Array.from({ length: 15 }, (_, i) => ({ errorsPerMin: 0, latencyMs: i }))).verdict).toBe("none");
+  it("sem erro nenhum é janela limpa (r indefinido), com a linha de base da latência; poucos pontos é insuficiente", () => {
+    const c = correlate(Array.from({ length: 20 }, (_, i) => ({ errorsPerMin: 0, latencyMs: i + 1 })));
+    expect(c).toMatchObject({ r: null, verdict: "clean", minutesWithErrors: 0, samples: 20, latencyAvgMs: 10.5, latencyP95Ms: 19, latencyMaxMs: 20 });
     expect(correlate([{ errorsPerMin: 1, latencyMs: 1 }]).verdict).toBe("insufficient");
+  });
+
+  it("com erros mas latência constante o r não existe e o veredito é sem relação", () => {
+    const points = Array.from({ length: 12 }, (_, i) => ({ errorsPerMin: i % 3, latencyMs: 5 }));
+    expect(correlate(points)).toMatchObject({ r: null, verdict: "none", minutesWithErrors: 8 });
+  });
+
+  it("percentil pelo posto mais próximo", () => {
+    expect(percentile([], 95)).toBeNull();
+    expect(percentile([7], 95)).toBe(7);
+    expect(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50)).toBe(5);
+    expect(percentile([10, 1, 9, 2, 8, 3, 7, 4, 6, 5], 90)).toBe(9);
   });
 });
 
