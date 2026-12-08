@@ -298,6 +298,135 @@
     .feature, .step, .config-card, .role, details, .author, .req { background: var(--card); }
   }
   @media (prefers-reduced-motion: reduce) { .ripple { display: none; } }
+  /* ───────── Liquid glass 3D ─────────
+     Vidro com espessura: tinta translúcida + desfoque 20px/saturação 180% (refração),
+     borda superior clara (luz batendo na quina), borda inferior escura (espessura) e
+     sombras em camadas (contato, meio e projeção). Só transform e opacity animam. */
+  :root {
+    --lg-tint: color-mix(in oklab, var(--card) 58%, transparent);
+    --lg-blur: blur(20px) saturate(180%);
+    --lg-rim: rgba(255, 255, 255, .09);
+    --lg-rim-top: rgba(255, 255, 255, .24);
+    --lg-rim-bottom: rgba(0, 0, 0, .45);
+    --lg-sheen:
+      radial-gradient(120% 90% at 20% -20%, rgba(255, 255, 255, .10), transparent 52%),
+      linear-gradient(180deg, rgba(255, 255, 255, .07), transparent 38%, rgba(0, 0, 0, .14));
+    --lg-depth:
+      inset 0 1px 0 rgba(255, 255, 255, .20),
+      inset 0 -1px 0 rgba(0, 0, 0, .45),
+      inset 0 0 0 1px rgba(255, 255, 255, .03),
+      inset 0 -22px 34px -26px rgba(0, 0, 0, .7),
+      0 1px 1px rgba(0, 0, 0, .4),
+      0 12px 24px -12px rgba(0, 0, 0, .55),
+      0 36px 72px -30px rgba(0, 0, 0, .7);
+    --lg-depth-up:
+      inset 0 1px 0 rgba(255, 255, 255, .26),
+      inset 0 -1px 0 rgba(0, 0, 0, .5),
+      inset 0 0 0 1px color-mix(in oklab, var(--primary) 14%, transparent),
+      inset 0 -22px 34px -26px rgba(0, 0, 0, .7),
+      0 2px 2px rgba(0, 0, 0, .35),
+      0 22px 36px -14px rgba(0, 0, 0, .6),
+      0 48px 90px -34px color-mix(in oklab, var(--primary) 22%, rgba(0, 0, 0, .7));
+  }
+  /* Luz ambiente mais presente: é o que o vidro refrata. */
+  body { background:
+    radial-gradient(55vw 50vh at 88% 6%, color-mix(in oklab, var(--primary) 13%, transparent), transparent 70%) fixed,
+    radial-gradient(48vw 46vh at 4% 62%, rgba(0, 128, 255, .11), transparent 70%) fixed,
+    radial-gradient(40vw 40vh at 60% 100%, color-mix(in oklab, var(--primary) 8%, transparent), transparent 70%) fixed,
+    var(--bg); }
+  section[style*="var(--bg-2)"] { background: color-mix(in oklab, var(--bg-2) 55%, transparent) !important; border-color: rgba(255, 255, 255, .06) !important; }
+
+  /* Menu: painel de vidro flutuante, destacado do topo, com reflexo que acompanha o ponteiro. */
+  nav { top: 12px; margin-top: 12px; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+  nav .wrap {
+    position: relative; isolation: isolate; pointer-events: auto;
+    height: 64px; padding: 0 10px 0 18px; border-radius: 22px;
+    background: var(--lg-sheen), color-mix(in oklab, var(--bg) 52%, transparent);
+    -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+    border: 1px solid var(--lg-rim); border-top-color: var(--lg-rim-top); border-bottom-color: var(--lg-rim-bottom);
+    box-shadow: var(--lg-depth), 0 18px 50px -22px color-mix(in oklab, var(--primary) 30%, transparent);
+    overflow: hidden;
+    transition: box-shadow .3s var(--ease-out);
+  }
+  /* Refração: brilho radial branco translúcido. A posição (--hx/--hy) vem da fonte de luz
+     calculada em tempo real (ponteiro, rolagem ou giroscópio) e só move via transform. */
+  nav .wrap::before {
+    content: ""; position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .20), rgba(255, 255, 255, .05) 55%, transparent);
+    transform: translate3d(var(--hx, 280px), var(--hy, -30px), 0);
+    mix-blend-mode: screen; opacity: .85; transition: opacity .2s ease-out; will-change: transform;
+  }
+  /* Quina superior iluminada: linha de luz que some nas pontas. */
+  nav .wrap::after {
+    content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7) 30%, rgba(255, 255, 255, .25) 70%, transparent);
+  }
+  nav.scrolled .wrap { box-shadow: var(--lg-depth), 0 24px 60px -20px rgba(0, 0, 0, .85), 0 18px 50px -22px color-mix(in oklab, var(--primary) 26%, transparent); }
+  nav.scrolled .wrap::before { opacity: 1; }
+
+  .links { gap: 2px; perspective: 600px; }
+  .links a {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px;
+    border: 1px solid transparent;
+    transition: transform .2s var(--ease-out), color .2s var(--ease-out), background-color .2s var(--ease-out), border-color .2s var(--ease-out), box-shadow .2s var(--ease-out);
+  }
+  .links a:hover, .links a:focus-visible, .links a[aria-current="true"] {
+    color: var(--text);
+    background-color: rgba(255, 255, 255, .06);
+    border-color: rgba(255, 255, 255, .1); border-top-color: rgba(255, 255, 255, .22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 -1px 0 rgba(0, 0, 0, .35), 0 8px 16px -8px rgba(0, 0, 0, .7);
+  }
+  /* Tecla “saltando” do vidro: sobe e inclina levemente para quem olha. */
+  .links a:hover { transform: translateY(-2px) translateZ(12px) rotateX(10deg); }
+  .links a:active { transform: translateY(0) scale(.97); transition-duration: 60ms; }
+  .links a[aria-current="true"] { color: var(--primary); }
+  .links a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  nav .btn-sm { min-height: 44px; }
+  nav .btn-ghost { background: rgba(255, 255, 255, .05); border-top-color: rgba(255, 255, 255, .2); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 6px 14px -8px rgba(0, 0, 0, .7); }
+  nav .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 8px 22px -8px color-mix(in oklab, var(--primary) 70%, transparent); }
+
+  /* Cards em vidro líquido (mesmo layout; só muda o material). */
+  .feature, .step, .config-card, .role, details, .author, .req, .free, .download {
+    background: var(--lg-sheen), var(--lg-tint);
+    -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+    border-color: var(--lg-rim); border-top-color: var(--lg-rim-top); border-bottom-color: var(--lg-rim-bottom);
+    box-shadow: var(--lg-depth);
+  }
+  .free { background: var(--lg-sheen), radial-gradient(120% 140% at 100% 0%, color-mix(in oklab, var(--primary) 18%, transparent), transparent 60%), var(--lg-tint); border-top-color: color-mix(in oklab, var(--primary) 45%, rgba(255, 255, 255, .3)); }
+  .download { background: var(--lg-sheen), radial-gradient(120% 120% at 0% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 60%), var(--lg-tint); border-top-color: color-mix(in oklab, var(--primary) 45%, rgba(255, 255, 255, .3)); }
+  .tool.highlight { background: var(--lg-sheen), linear-gradient(160deg, color-mix(in oklab, var(--primary) 12%, transparent), transparent), var(--lg-tint); }
+  .req { background: var(--lg-sheen), rgba(0, 0, 0, .22); }
+  /* Brilho especular que acompanha a luz (mesma fonte do menu); move só por transform. */
+  .feature, .step, .config-card, .role, details, .author, .req, .free, .download { position: relative; overflow: hidden; isolation: isolate; }
+  .feature::after, .step::after, .config-card::after, .role::after, details::after, .author::after, .req::after, .free::after, .download::after {
+    content: ""; position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, .09), rgba(255, 255, 255, .025) 50%, transparent);
+    transform: translate3d(var(--hx, 90px), var(--hy, -60px), 0);
+    mix-blend-mode: screen; will-change: transform;
+  }
+  .feature:hover, .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover, details:hover {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px); box-shadow: var(--lg-depth-up);
+    border-top-color: color-mix(in oklab, var(--primary) 40%, rgba(255, 255, 255, .3));
+  }
+  .badge { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), 0 6px 14px -6px color-mix(in oklab, var(--primary) 45%, transparent); }
+
+  /* Molduras das telas também ganham espessura de vidro. */
+  .frame { border-color: var(--lg-rim); border-top-color: var(--lg-rim-top); box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 40px 120px -30px rgba(0, 0, 0, .85), 0 0 0 1px rgba(0, 0, 0, .4); }
+  .frame-bar { background: var(--lg-sheen), color-mix(in oklab, #18181b 70%, transparent); -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur); }
+
+  /* Figura dos estados de sensor (Recursos). */
+  .sensor-shot { margin: 40px 0 0; }
+  .sensor-shot img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--lg-rim); border-top-color: var(--lg-rim-top); box-shadow: var(--lg-depth); }
+  .sensor-shot figcaption { margin-top: 14px; text-align: center; color: var(--muted); font-size: 14.5px; }
+
+  @media (max-width: 900px) { nav { top: 8px; margin-top: 8px; } nav .wrap { width: calc(100% - 16px); border-radius: 18px; } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    nav .wrap { background: color-mix(in oklab, var(--bg-2) 96%, transparent); }
+    .feature, .step, .config-card, .role, details, .author, .req, .free, .download { background: var(--lg-sheen), var(--card); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .links a:hover, .feature:hover, .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover, details:hover { transform: none; }
+  }
 </style>
 </head>
 <body>
@@ -376,10 +505,17 @@
       <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-radar"/></svg></div><h3>Descoberta automática</h3><p>Scans agendados encontram cada dispositivo com IPv4, IPv6, MAC, fabricante, hostname e portas abertas.</p></article>
       <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-topology"/></svg></div><h3>Mapa da topologia</h3><p>Visualize a rede a partir do gateway, arraste os equipamentos e descubra ligações reais via SNMP.</p></article>
       <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-activity"/></svg></div><h3>Ligações monitoradas</h3><p>Cada link é testado a cada 30 segundos. Caiu? Fica vermelho no mapa e vai para o histórico.</p></article>
-      <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-bell"/></svg></div><h3>Alertas em tempo real</h3><p>Notificações no navegador quando uma ligação cai, volta ou um dispositivo desconhecido aparece.</p></article>
+      <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-bell"/></svg></div><h3>Alertas em tempo real</h3><p>Aviso no navegador e por e-mail quando uma ligação cai, volta, um dispositivo desconhecido aparece ou um equipamento passa do limite.</p></article>
       <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-wrench"/></svg></div><h3>Ferramentas de rede</h3><p>ARP e port scan, SNMP, Wake-on-LAN, DHCP, DNS, tabela ARP, rotas e checagem de segurança.</p></article>
       <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-sparkles"/></svg></div><h3>Assistente com IA</h3><p>Identifica dispositivos sem nome, explica riscos de segurança, resume eventos e responde perguntas.</p></article>
+      <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-server"/></svg></div><h3>Equipamentos e sensores</h3><p>Switches e roteadores lidos por SNMP: portas, erros por porta, CPU, memória e temperatura, com estados normal, atenção e crítico.</p></article>
+      <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-globe"/></svg></div><h3>Status global</h3><p>Status oficial de nuvens, CDNs, IA e plataformas (Cloudflare, Azure, Google Cloud, GitHub, OpenAI e outros), com latência e rota até cada um.</p></article>
+      <article class="feature reveal"><div class="badge"><svg class="icon"><use href="#i-route"/></svg></div><h3>Rotas e operadora</h3><p>Traceroute, latência p50/p95/p99 e DNS em vários resolvedores mostram se o problema está na sua rede, na operadora ou no serviço.</p></article>
     </div>
+    <figure class="sensor-shot reveal">
+      <img src="screens/sensores.webp" width="1692" height="448" loading="lazy" alt="Card Hardware com quatro leituras de temperatura: aguardando leitura em cinza, 24 °C normal em azul, 51 °C em atenção em âmbar e 63 °C crítica em vermelho, com aviso de falha na leitura SNMP do switch">
+      <figcaption>Cada sensor mostra o estado de relance: cinza aguardando, azul normal, âmbar em atenção e vermelho crítico, com a mensagem do que fazer.</figcaption>
+    </figure>
   </div>
 </section>
 
@@ -393,7 +529,7 @@
     <div class="tabs" role="tablist" aria-label="Telas do NetInventory" id="tabs"></div>
     <div class="frame" id="shot-panel" role="tabpanel" tabindex="0" style="margin-top: 24px;">
       <div class="frame-bar"><i></i><i></i><i></i><span id="shot-url">http://192.168.15.10:3000</span></div>
-      <img id="shot" src="screens/login.webp" width="1800" height="1125" alt="">
+      <img id="shot" src="screens/inicio.webp" width="1800" height="1125" alt="">
     </div>
     <p class="shot-caption" id="shot-caption"></p>
   </div>
@@ -793,8 +929,9 @@
 
 <script>
   const SHOTS = [
+    { id: "inicio", label: "Início", url: "/", caption: "Tela inicial com o resumo da rede e um atalho para cada menu do painel, agora em vidro com micro-interações." },
     { id: "login", label: "Login", url: "/login", caption: "Acesso protegido por usuário e senha. No primeiro acesso você cria o administrador." },
-    { id: "inventario", label: "Inventário", url: "/", caption: "Todos os dispositivos da rede com tipo, fabricante, status, IPv4, IPv6 e MAC. Busca, filtros e scan sob demanda." },
+    { id: "inventario", label: "Inventário", url: "/inventory", caption: "Todos os dispositivos da rede com tipo, fabricante, status, IPv4, IPv6 e MAC. Busca, filtros e scan sob demanda." },
     { id: "topologia", label: "Topologia", url: "/topology", caption: "Mapa interativo a partir do gateway. Ligações monitoradas ficam verdes ou vermelhas em tempo real." },
     { id: "ligacoes", label: "Ligações", url: "/topology/links", caption: "Cadastre os links importantes da rede: cada um é testado a cada 30 segundos, com latência e tempo fora do ar." },
     { id: "historico", label: "Histórico", url: "/history", caption: "Linha do tempo de tudo o que mudou: dispositivos novos, mudanças de IP e hostname, quedas e retornos — com resumo por IA." },
@@ -866,6 +1003,74 @@
     document.querySelectorAll("[data-linkedin]").forEach((a) => { a.href = LINKEDIN_URL; a.hidden = false; });
     document.querySelectorAll("[data-linkedin-footer]").forEach((el) => (el.hidden = false));
   }
+
+  // Menu em vidro: reflexo acompanha o ponteiro, sombra aumenta ao rolar e o link da seção visível fica marcado.
+  const nav = document.querySelector("nav");
+  const navGlass = nav.querySelector(".wrap");
+
+  // Luz em tempo real: uma fonte de luz única para todo o vidro. No computador ela segue o ponteiro;
+  // no celular, a inclinação do aparelho (giroscópio); parada, fica no alto à esquerda e o reflexo
+  // desliza conforme a página rola. Cálculo uma vez por quadro (requestAnimationFrame), só nos
+  // elementos visíveis, e só escreve variáveis usadas em transform (sem layout nem repintura).
+  const GLASS = "nav .wrap, .feature, .step, .config-card, .role, details, .author, .req, .free, .download";
+  const TILT = ".feature, .step, .role";
+  const MAX_TILT = 4; // graus
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const visible = new Set();
+    const vis = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target))));
+    document.querySelectorAll(GLASS).forEach((el) => vis.observe(el));
+    visible.add(navGlass);
+    let light = null, tilted = null, pointer = null, queued = false;
+    const frame = () => {
+      queued = false;
+      const lx = light ? light.x : innerWidth * 0.3, ly = light ? light.y : -innerHeight * 0.15;
+      for (const el of visible) {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--hx", `${Math.round(lx - r.left)}px`);
+        el.style.setProperty("--hy", `${Math.round(ly - r.top)}px`);
+      }
+      if (tilted && pointer) {
+        const r = tilted.getBoundingClientRect();
+        const px = Math.min(Math.max((pointer.x - r.left) / r.width, 0), 1) - 0.5;
+        const py = Math.min(Math.max((pointer.y - r.top) / r.height, 0), 1) - 0.5;
+        tilted.style.setProperty("--ry", `${(px * 2 * MAX_TILT).toFixed(2)}deg`);
+        tilted.style.setProperty("--rx", `${(-py * 2 * MAX_TILT).toFixed(2)}deg`);
+      }
+    };
+    const request = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      pointer = light = { x: e.clientX, y: e.clientY };
+      const t = e.target.closest?.(TILT) || null;
+      if (t !== tilted) { tilted?.style.removeProperty("--rx"); tilted?.style.removeProperty("--ry"); tilted = t; }
+      request();
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { light = null; request(); });
+    addEventListener("scroll", request, { passive: true });
+    addEventListener("resize", request);
+    // Giroscópio (celular/tablet): inclinar o aparelho move a luz. No iPhone o Safari pede permissão
+    // no primeiro toque; se a pessoa negar, fica a luz fixa.
+    const onTilt = (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      const g = Math.max(-45, Math.min(45, e.gamma)), b = Math.max(0, Math.min(90, e.beta));
+      light = { x: innerWidth * (0.5 + g / 60), y: innerHeight * (-0.2 + (b - 30) / 60) };
+      request();
+    };
+    if (matchMedia("(pointer: coarse)").matches && "DeviceOrientationEvent" in window) {
+      if (typeof DeviceOrientationEvent.requestPermission === "function") {
+        addEventListener("touchend", () => DeviceOrientationEvent.requestPermission().then((st) => { if (st === "granted") addEventListener("deviceorientation", onTilt); }).catch(() => {}), { once: true });
+      } else addEventListener("deviceorientation", onTilt);
+    }
+    request();
+  }
+  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  const navLinks = [...nav.querySelectorAll('.links a[href^="#"]')];
+  const spy = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (!e.isIntersecting) return;
+    navLinks.forEach((a) => (a.getAttribute("href") === `#${e.target.id}` ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+  }), { rootMargin: "-45% 0px -50% 0px" });
+  document.querySelectorAll("section[id]").forEach((sec) => spy.observe(sec));
 
   const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
