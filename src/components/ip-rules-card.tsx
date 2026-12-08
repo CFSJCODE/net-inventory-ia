@@ -14,6 +14,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { SimpleSelect } from "@/components/tools/tool-shell";
+import { EmptyState } from "@/components/empty-state";
 
 export function IpRulesCard() {
   const canManage = useCan("settings.manage");
@@ -189,9 +190,9 @@ export function IpRulesCard() {
           {isLoading ? (
             <p className="py-4 text-center text-xs text-muted-foreground">Carregando regras...</p>
           ) : rules.length === 0 ? (
-            <div className="rounded-md border border-dashed p-6 text-center text-xs text-muted-foreground">
+            <EmptyState className="text-xs">
               Nenhuma regra cadastrada. Adicione faixas de IP acima para classificar seus aparelhos automaticamente.
-            </div>
+            </EmptyState>
           ) : (
             <div className="overflow-x-auto rounded-md border">
               <table className="w-full text-left text-xs">

@@ -13,6 +13,7 @@ import type { ToolResult } from "@/app/actions/tool-actions";
 import type { IgnoredIp } from "@/lib/network/ignored-ips";
 import { useCan } from "@/components/auth/user-provider";
 import { Field } from "@/components/tools/tool-shell";
+import { EmptyState } from "@/components/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -99,7 +100,7 @@ export function IgnoredIpsCard() {
         {isLoading ? (
           <p className="text-xs text-muted-foreground">Carregando…</p>
         ) : list.length === 0 ? (
-          <p className="rounded-md border border-dashed p-4 text-center text-xs text-muted-foreground">Nenhum IP ignorado.</p>
+          <EmptyState className="text-xs">Nenhum IP ignorado.</EmptyState>
         ) : (
           <ul className="divide-y rounded-md border">
             {list.map((entry) => (

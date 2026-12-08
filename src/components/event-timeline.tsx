@@ -3,6 +3,7 @@ import type { DeviceEventType } from "@prisma/client";
 import { formatDateTime, formatRelativeTime } from "@/lib/format-time";
 import Link from "next/link";
 import { displayName } from "@/lib/device-name";
+import { EmptyState } from "@/components/empty-state";
 
 const EVENT_ICONS: Record<DeviceEventType, LucideIcon> = {
   DEVICE_DISCOVERED: PlusCircle,
@@ -34,7 +35,7 @@ export interface TimelineEvent {
 
 export function EventTimeline({ events }: { events: TimelineEvent[] }) {
   if (events.length === 0) {
-    return <p className="text-sm text-muted-foreground">Nenhum evento registrado ainda.</p>;
+    return <EmptyState>Nenhum evento registrado ainda.</EmptyState>;
   }
 
   return (

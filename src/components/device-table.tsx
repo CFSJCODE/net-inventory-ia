@@ -18,6 +18,7 @@ import { displayName } from "@/lib/device-name";
 import { useCan } from "@/components/auth/user-provider";
 import { SimpleSelect } from "@/components/tools/tool-shell";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/empty-state";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -186,11 +187,7 @@ export function DeviceTable({ devices }: { devices: Device[] }) {
   const ids = () => Array.from(selectedIds);
 
   if (devices.length === 0) {
-    return (
-      <div className="rounded-md border border-dashed p-10 text-center text-sm text-muted-foreground">
-        Nenhum dispositivo encontrado. Clique em &quot;Escanear agora&quot; para descobrir a rede.
-      </div>
-    );
+    return <EmptyState>Nenhum dispositivo encontrado. Clique em &quot;Escanear agora&quot; para descobrir a rede.</EmptyState>;
   }
 
   const showSelection = canEdit && selecting;
