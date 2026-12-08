@@ -43,6 +43,7 @@
                 </nav>
                 <div class="sidebar-footer">
                     @if(HasNetworkEngine) { <a class="account" href="/account" data-enhance-nav="false" title="Minha conta"><NavIcon Name="user" /><span class="account-name">@context.User.Identity?.Name</span></a> } else { <div class="account" title="@context.User.Identity?.Name"><NavIcon Name="user" /><span class="account-name">@context.User.Identity?.Name</span></div> }
+                    <button type="button" id="theme-toggle" class="sidebar-action theme-toggle" title="Alternar tema claro/escuro" aria-label="Alternar tema claro/escuro"><NavIcon Name="sun" CssClass="icon-sun" /><NavIcon Name="moon" CssClass="icon-moon" /><span>Tema</span></button>
                     <form method="post" action="/console/logout" data-enhance="false"><AntiforgeryToken /><button type="submit" class="sidebar-action" title="Sair"><NavIcon Name="logout" /><span>Sair</span></button></form>
                 </div>
                 <label for="sidebar-toggle" class="sidebar-rail" title="Recolher ou expandir menu" aria-hidden="true"></label>
