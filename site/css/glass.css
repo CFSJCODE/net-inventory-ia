@@ -63,16 +63,23 @@ nav.scrolled .wrap::before { opacity: 1; }
   border: 1px solid transparent;
   transition: transform .2s var(--ease-out), color .2s var(--ease-out), background-color .2s var(--ease-out), border-color .2s var(--ease-out), box-shadow .2s var(--ease-out);
 }
-.links a:hover, .links a:focus-visible, .links a[aria-current="page"] {
+/* Passar o mouse: só um vidro leve, mais fraco que a página atual, para os dois nunca parecerem iguais. */
+.links a:hover, .links a:focus-visible {
   color: var(--text);
-  background-color: rgba(255, 255, 255, .05);
-  border-color: rgba(255, 255, 255, .07); border-top-color: rgba(255, 255, 255, .16);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 8px 18px -10px rgba(0, 0, 0, .55);
+  background-color: rgba(255, 255, 255, .035);
+  border-top-color: rgba(255, 255, 255, .1);
 }
 /* Tecla saltando do vidro: sobe e inclina levemente. */
 .links a:hover { transform: translateY(-2px) translateZ(12px) rotateX(10deg); }
 .links a:active { transform: translateY(0) scale(.97); transition-duration: 60ms; }
-.links a[aria-current="page"] { color: var(--primary); }
+/* Página atual: vidro tingido de verde e um traço embaixo (não depende só da cor). */
+.links a[aria-current="page"] {
+  position: relative; color: var(--primary); font-weight: 600;
+  background-color: var(--primary-soft);
+  border-color: color-mix(in oklab, var(--primary) 28%, transparent); border-top-color: color-mix(in oklab, var(--primary) 45%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 8px 18px -10px color-mix(in oklab, var(--primary) 45%, transparent);
+}
+.links a[aria-current="page"]::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 7px; height: 2px; border-radius: 2px; background: var(--primary); }
 .links a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* ── Cards de vidro ── */

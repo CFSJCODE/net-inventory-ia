@@ -169,19 +169,6 @@ td code { white-space: nowrap; }
 .config-card ol, .config-card ul { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
 .grid-auto { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 
-/* Navegação entre páginas (fim de cada página): só tipografia, sem caixa. Anterior à esquerda, próxima à direita. */
-.page-nav { padding: var(--sp-4) 0 var(--sp-8); }
-.page-nav .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); padding-top: var(--sp-4); border-top: 1px solid var(--border); }
-.pn { display: flex; flex-direction: column; gap: 4px; min-height: 44px; padding: var(--sp-1) 0; text-decoration: none; width: fit-content; max-width: 100%; }
-.pn.next { grid-column: 2; justify-self: end; text-align: right; }
-.pn-label { color: var(--muted); font-size: 13px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-.pn-title { display: inline-flex; align-items: center; gap: 10px; font-size: var(--fs-2); font-weight: 700; letter-spacing: -.015em; color: var(--text); transition: color .2s var(--ease-out); }
-.pn.next .pn-title { justify-content: flex-end; }
-.pn-arrow { color: var(--primary); transition: transform .25s var(--ease-out); }
-.pn:hover .pn-title { color: var(--primary); }
-.pn.next:hover .pn-arrow { transform: translateX(4px); }
-.pn.prev:hover .pn-arrow { transform: translateX(-4px); }
-
 /* Rodapé */
 footer { padding: 32px 0 40px; color: var(--muted); font-size: 13px; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, .25)); }
 footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; border-top: 1px solid rgba(255, 255, 255, .05); padding-top: 28px; }
@@ -225,10 +212,6 @@ footer a:hover { color: var(--primary); }
 @media (max-width: 600px) {
   section { padding: 64px 0; }
   .hide-sm { display: none; }
-  .page-nav .wrap { grid-template-columns: 1fr; }
-  .pn.next { grid-column: 1; justify-self: start; text-align: left; }
-  .pn.next .pn-title { justify-content: flex-start; }
-  .pn-title { font-size: var(--fs-1); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
