@@ -1,5 +1,17 @@
 import type { ServiceStatus } from "@/lib/global-status/types";
 
+/**
+ * Pulso do ponto de status: queda pulsa rápido em vermelho (0,6 s), degradação pulsa suave em âmbar
+ * (1,2 s), manutenção só respira. Operando e sem dados ficam parados.
+ */
+export const STATUS_DOT_PULSE: Record<ServiceStatus, string> = {
+  OK: "",
+  DEGRADED: "animate-dot-warning",
+  DOWN: "animate-dot-critical",
+  MAINTENANCE: "animate-pulse",
+  UNKNOWN: "",
+};
+
 /** Cores semáforo do painel, nas mesmas classes dos selos de status do restante do app. */
 export const SERVICE_STATUS_STYLE: Record<ServiceStatus, { label: string; badge: string; dot: string; text: string }> = {
   OK: { label: "Operando", badge: "border-emerald-900 bg-emerald-950 text-emerald-400", dot: "bg-emerald-500", text: "text-emerald-400" },

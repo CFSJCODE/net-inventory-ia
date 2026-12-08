@@ -223,7 +223,7 @@ function EdgeView({ edge, from, to }: { edge: TopologyEdge; from: PositionedNode
           edge.kind === "uplink" && "stroke-muted-foreground/80",
           isManual && edge.status === "UP" && "stroke-emerald-500",
           isManual && edge.status === "UNKNOWN" && "stroke-amber-500",
-          down && "animate-pulse stroke-red-500",
+          down && "animate-blink-critical stroke-red-500",
         )}
         strokeWidth={thin ? 1.5 : isManual ? 3 : 2}
         strokeDasharray={dashed ? "5 5" : undefined}

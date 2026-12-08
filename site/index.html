@@ -13,6 +13,12 @@
 <style>
   :root {
     color-scheme: dark;
+    /* Vidro e micro-interações */
+    --glass: color-mix(in oklab, var(--card) 88%, transparent);
+    --glass-edge: rgba(255, 255, 255, .06);
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --ok: #34d399;
+    --warn: #ffc83d;
     --bg: #141416;
     --bg-2: #1b1b1e;
     --card: #222225;
@@ -26,7 +32,11 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 "Open Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  /* Fundo dinâmico sutil: dois brilhos fixos atrás do conteúdo, que o desfoque dos cards deixa entrever. */
+  body { margin: 0; background:
+    radial-gradient(60vw 50vh at 85% 10%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 70%) fixed,
+    radial-gradient(50vw 45vh at 5% 70%, rgba(0, 128, 255, .06), transparent 70%) fixed,
+    var(--bg); animation: page-in .2s ease-out; color: var(--text); font: 16px/1.6 "Open Sans", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   img { max-width: 100%; display: block; }
   a { color: inherit; }
   .wrap { width: min(1180px, 100% - 32px); margin-inline: auto; }
@@ -43,10 +53,10 @@
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 999px; padding: 12px 22px; font-weight: 600; font-size: 15px; text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: transform .15s, box-shadow .2s, background .2s; }
   .btn-primary { background: var(--primary); color: #04140a; box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 50%, transparent); }
-  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 30px -6px color-mix(in oklab, var(--primary) 60%, transparent); }
+  .btn-primary:hover { background: color-mix(in oklab, var(--primary) 88%, white); transform: translateY(-1px); box-shadow: 0 8px 30px -6px color-mix(in oklab, var(--primary) 60%, transparent); }
   .btn-primary:hover .icon-dl { animation: bob .8s ease-in-out infinite; }
-  .btn-ghost { border-color: var(--border); color: var(--text); }
-  .btn-ghost:hover { background: rgba(255,255,255,.05); }
+  .btn-ghost { border-color: var(--border); color: var(--text); background: color-mix(in oklab, var(--card) 40%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .btn-ghost:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); }
   .btn-sm { padding: 8px 16px; font-size: 14px; }
   @keyframes bob { 50% { transform: translateY(3px); } }
 
@@ -79,7 +89,7 @@
   /* Recursos */
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
   .feature { padding: 24px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--border); transition: border-color .2s, transform .2s; }
-  .feature:hover { border-color: color-mix(in oklab, var(--primary) 40%, transparent); transform: translateY(-2px); }
+  .feature:hover { border-color: color-mix(in oklab, var(--primary) 40%, transparent); transform: translateY(-2px); box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .9), 0 0 0 1px color-mix(in oklab, var(--primary) 12%, transparent); }
   .feature:hover .badge .icon { animation: wiggle .6s ease; }
   @keyframes wiggle { 30% { transform: rotate(-10deg) scale(1.1); } 60% { transform: rotate(8deg) scale(1.1); } }
   .badge { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--primary-soft); color: var(--primary); border: 1px solid color-mix(in oklab, var(--primary) 25%, transparent); margin-bottom: 18px; }
@@ -96,7 +106,7 @@
   /* Telas */
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 8px; }
   .tab { padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--muted); font: 600 14px "Open Sans", sans-serif; cursor: pointer; transition: all .15s; }
-  .tab:hover { color: var(--text); }
+  .tab:hover { color: var(--text); background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .16); }
   .tab[aria-selected="true"] { background: var(--primary); border-color: var(--primary); color: #04140a; }
   .shot-caption { text-align: center; color: var(--muted); min-height: 52px; max-width: 720px; margin: 18px auto 0; font-size: 15px; }
   .frame img { width: 100%; height: auto; animation: fade .35s ease; }
@@ -104,7 +114,7 @@
 
   /* Como funciona */
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
-  .step { position: relative; padding: 24px; border-radius: var(--radius); background: linear-gradient(180deg, var(--card), var(--bg-2)); border: 1px solid var(--border); }
+  .step { position: relative; padding: 24px; border-radius: var(--radius); background: linear-gradient(180deg, var(--glass-edge), transparent 45%), linear-gradient(180deg, var(--glass), color-mix(in oklab, var(--bg-2) 85%, transparent)); border: 1px solid var(--border); }
   .step::before { counter-increment: step; content: counter(step); position: absolute; top: 22px; right: 24px; font: 600 44px/1 var(--mono); color: rgba(255,255,255,.06); }
   .step h3 { margin: 18px 0 8px; font-size: 18px; }
   .step p { margin: 0; color: var(--muted); font-size: 14.5px; }
@@ -117,7 +127,7 @@
   @keyframes flow { to { background-position: 28px 0; } }
 
   /* Configurar o scan */
-  .alert { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border-radius: 14px; border: 1px solid rgba(250, 204, 21, .35); background: rgba(250, 204, 21, .08); color: #fde68a; font-size: 15px; margin-bottom: 28px; }
+  .alert { display: flex; gap: 14px; align-items: flex-start; padding: 18px 20px; border-radius: 14px; border: 1px solid rgba(250, 204, 21, .35); background: rgba(250, 204, 21, .08); color: #fde68a; font-size: 15px; margin-bottom: 28px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); animation: warn-pulse 1.2s ease-in-out 3; }
   .alert .icon { color: #facc15; margin-top: 2px; }
   .alert strong { color: #fef3c7; }
   .config-shot { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 30px 80px -30px rgba(0,0,0,.8); }
@@ -242,6 +252,52 @@
     .marker { display: none; }
     .hide-sm { display: none; }
   }
+
+  /* Glassmorphism e micro-interações (por cima do visual existente; não muda nenhum layout) */
+  .feature, .config-card, .role, details, .author, .req {
+    background: linear-gradient(180deg, var(--glass-edge), transparent 45%), var(--glass);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+  }
+  .step, .free, .download { -webkit-backdrop-filter: blur(10px) saturate(140%); backdrop-filter: blur(10px) saturate(140%); }
+  .feature, .step, .config-card, .role, details, .author, .free, .req {
+    transition: border-color .3s var(--ease-out), transform .3s var(--ease-out), box-shadow .3s var(--ease-out), background-color .3s var(--ease-out);
+  }
+  .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover, details:hover {
+    border-color: color-mix(in oklab, var(--primary) 30%, var(--border));
+    box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .9);
+  }
+  /* Enquanto o card ainda não entrou na tela, vale a transição de entrada original (.reveal, 0,6 s). */
+  .reveal:not(.in) { transition: opacity .6s ease, transform .6s ease; }
+
+  /* Botões: cor muda no hover (200 ms) e responde na hora ao clique (encolhe em 60 ms). */
+  .btn, .tab { position: relative; overflow: hidden; transition: background-color .2s var(--ease-out), border-color .2s var(--ease-out), color .2s var(--ease-out), box-shadow .25s var(--ease-out), transform .2s var(--ease-out); -webkit-tap-highlight-color: transparent; }
+  .btn:active, .tab:active { transform: scale(.97); transition-duration: 60ms; }
+  .btn-primary:active { background: color-mix(in oklab, var(--primary) 80%, black); }
+  .tab[aria-selected="true"]:hover { background: var(--primary); }
+  /* Onda do clique: nasce no ponto tocado e some em 400 ms. */
+  .ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .25; transform: scale(0); animation: ripple .4s var(--ease-out) forwards; }
+  @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+
+  /* Estados do botão de download: carregando (300 ms) e depois sucesso, com cor + ícone + mensagem. */
+  .btn .spinner { width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn[data-state="loading"] { pointer-events: none; filter: saturate(.8); }
+  .btn[data-state="done"] { background: var(--ok); color: #04140a; animation: pop .3s var(--ease-out); }
+  @keyframes pop { 40% { transform: scale(1.04); } }
+  .btn-status { display: inline-flex; align-items: center; gap: 10px; }
+  .btn-status .icon { animation: fade .3s ease; }
+
+  /* Alerta (aviso, .alert acima) com pulso âmbar suave, como no painel. */
+  @keyframes warn-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--warn) 22%, transparent); border-color: color-mix(in srgb, var(--warn) 60%, transparent); } }
+
+  /* Fade-in de 200 ms ao abrir a página (body acima; o site é uma página só e as âncoras já rolam suavemente). */
+  @keyframes page-in { from { opacity: 0; } }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .feature, .step, .config-card, .role, details, .author, .req { background: var(--card); }
+  }
+  @media (prefers-reduced-motion: reduce) { .ripple { display: none; } }
 </style>
 </head>
 <body>
@@ -813,6 +869,37 @@
 
   const io = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  // Micro-interações: onda no ponto do clique em botões e abas (feedback imediato, < 100 ms).
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.addEventListener("pointerdown", (e) => {
+    const el = e.target.closest(".btn, .tab");
+    if (!el || reduceMotion) return;
+    const r = el.getBoundingClientRect();
+    const size = Math.max(r.width, r.height) * 2;
+    const dot = document.createElement("span");
+    dot.className = "ripple";
+    dot.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+    el.append(dot);
+    dot.addEventListener("animationend", () => dot.remove());
+  });
+
+  // Download do instalador: clique → carregando (300 ms) → "Download iniciado" com ícone, e volta ao normal.
+  // O navegador baixa o .exe normalmente (sem sair da página); aqui só mostramos o andamento.
+  document.querySelectorAll('a.btn[href$=".exe"]').forEach((a) => {
+    const original = a.innerHTML;
+    a.addEventListener("click", () => {
+      if (a.dataset.state) return;
+      a.dataset.state = "loading";
+      a.setAttribute("aria-busy", "true");
+      a.innerHTML = '<span class="btn-status"><span class="spinner" aria-hidden="true"></span>Preparando download…</span>';
+      setTimeout(() => {
+        a.dataset.state = "done";
+        a.removeAttribute("aria-busy");
+        a.innerHTML = '<span class="btn-status" role="status"><svg class="icon"><use href="#i-check"/></svg>Download iniciado — veja a pasta Downloads</span>';
+        setTimeout(() => { delete a.dataset.state; a.innerHTML = original; }, 3500);
+      }, 300);
+    });
+  });
 </script>
 </body>
 </html>

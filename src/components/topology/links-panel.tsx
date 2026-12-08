@@ -150,7 +150,7 @@ export function LinksPanel() {
                 return (
                   <li key={l.id} className="flex flex-col gap-1 px-3 py-2 sm:flex-row sm:items-center sm:gap-3">
                     <Badge variant="outline" className={cn("w-fit gap-1.5 font-normal", style.className)}>
-                      <span className={cn("h-1.5 w-1.5 rounded-full", l.status === "UP" ? "bg-emerald-500" : l.status === "DOWN" ? "animate-pulse bg-red-500" : "bg-amber-500")} />
+                      <span className={cn("h-1.5 w-1.5 rounded-full", l.status === "UP" ? "bg-emerald-500" : l.status === "DOWN" ? "animate-dot-critical bg-red-500" : "bg-amber-500")} />
                       {style.label}
                     </Badge>
                     <span className="text-sm font-medium">

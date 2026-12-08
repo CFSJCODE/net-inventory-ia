@@ -85,6 +85,16 @@
   --sidebar-accent-foreground: oklch(20% 0.006 285.885);
   --sidebar-border: oklch(0 0 0 / 10%);
   --sidebar-ring: oklch(42% 0.17 149.579);
+  /* Vidro, movimento e estados de sensor/alerta (usados em toda a interface). */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-alpha: 88%;
+  --glass-sheen: oklch(1 0 0 / 55%);
+  --glow-1: oklch(72.3% 0.219 149.579 / 6%);
+  --glow-2: oklch(62% 0.2 255 / 5%);
+  --sensor-idle: #808080;
+  --sensor-reading: #0080ff;
+  --sensor-alert: #ffc83d;
+  --sensor-critical: #ff1744;
 }
 
 .dark {
@@ -119,6 +129,9 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(72.3% 0.219 149.579);
+  --glass-sheen: oklch(1 0 0 / 4%);
+  --glow-1: oklch(72.3% 0.219 149.579 / 7%);
+  --glow-2: oklch(62% 0.2 255 / 6%);
 }
 
 @layer base {
@@ -127,6 +140,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    /* Fundo com dois brilhos fixos e sutis: dão profundidade ao vidro dos cards. */
+    background-image:
+      radial-gradient(60vw 50vh at 100% 0%, var(--glow-1), transparent 70%),
+      radial-gradient(55vw 45vh at 0% 100%, var(--glow-2), transparent 70%);
+    background-attachment: fixed;
   }
   html {
     @apply font-sans;
@@ -163,4 +181,135 @@
   to {
     transform: translateX(-50%);
   }
+}
+
+/* ------------------------------------------------------------------ Glassmorphism e micro-interações
+   Polimento por cima do visual existente: nenhum layout muda. Os cards ficam semitransparentes (88%)
+   com desfoque de 10 px, sobre um fundo com dois brilhos fixos e bem sutis que dão profundidade. */
+
+/* Tokens (--ease-out-soft, --glass-*, --glow-*, --sensor-*) ficam em :root e .dark, no topo do arquivo. */
+
+
+/* Card de vidro: fundo do tema a 88% + leve brilho no topo + desfoque do que está atrás. */
+@utility glass {
+  background-color: color-mix(in oklab, var(--card) var(--glass-alpha), transparent);
+  background-image: linear-gradient(180deg, var(--glass-sheen), transparent 40%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+}
+
+/* Navegadores sem backdrop-filter: card opaco, como antes. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: var(--card);
+  }
+}
+
+/* Card clicável inteiro (link ou botão esticado com after:inset-0): sobe 2 px e ganha sombra no hover. */
+@utility card-interactive {
+  transition:
+    box-shadow 250ms var(--ease-out-soft),
+    transform 250ms var(--ease-out-soft);
+  &:hover {
+    transform: translateY(-2px);
+    /* Via --tw-shadow para somar ao anel (ring-1) do card em vez de substituí-lo. */
+    --tw-shadow: 0 14px 32px -18px oklch(0 0 0 / 55%);
+  }
+  &:active {
+    transform: translateY(0) scale(0.99);
+    transition-duration: 60ms;
+  }
+}
+
+/* ------------------------------------------------------------------ Pulsos de alerta
+   Crítico: anel vermelho rápido (0,6 s). Aviso: anel âmbar suave (1,2 s). Os pontos (dots) de status
+   usam a mesma cadência, com uma onda que se expande. */
+
+@keyframes alert-critical-ring {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--sensor-critical) 55%, transparent), 0 0 0 0 color-mix(in srgb, var(--sensor-critical) 0%, transparent); }
+  50% { box-shadow: 0 0 0 1px var(--sensor-critical), 0 0 18px 2px color-mix(in srgb, var(--sensor-critical) 35%, transparent); }
+}
+
+@keyframes alert-warning-ring {
+  0%, 100% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--sensor-alert) 35%, transparent); }
+  50% { box-shadow: 0 0 0 1px color-mix(in srgb, var(--sensor-alert) 80%, transparent), 0 0 14px 1px color-mix(in srgb, var(--sensor-alert) 22%, transparent); }
+}
+
+@keyframes dot-ping {
+  0% { box-shadow: 0 0 0 0 var(--dot-pulse-color); }
+  100% { box-shadow: 0 0 0 6px transparent; }
+}
+
+@utility animate-alert-critical {
+  animation: alert-critical-ring 0.6s ease-in-out infinite;
+}
+
+@utility animate-alert-warning {
+  animation: alert-warning-ring 1.2s ease-in-out infinite;
+}
+
+@utility animate-dot-critical {
+  --dot-pulse-color: color-mix(in srgb, var(--sensor-critical) 70%, transparent);
+  animation: dot-ping 0.6s ease-out infinite;
+}
+
+@utility animate-dot-warning {
+  --dot-pulse-color: color-mix(in srgb, var(--sensor-alert) 60%, transparent);
+  animation: dot-ping 1.2s ease-out infinite;
+}
+
+/* Transição entre páginas, parte da saída: a página atual esmaece em 200 ms enquanto a próxima carrega. */
+[data-page] {
+  transition: opacity 200ms ease-out;
+}
+html[data-navigating] [data-page] {
+  opacity: 0.55;
+}
+
+/* Elementos SVG (ligação caída no mapa) não têm box-shadow: piscam a opacidade na cadência crítica. */
+@keyframes blink-critical {
+  50% { opacity: 0.35; }
+}
+
+@utility animate-blink-critical {
+  animation: blink-critical 0.6s ease-in-out infinite;
+}
+
+/* Leitura nova de sensor: aparece com fade suave. */
+@keyframes reading-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@utility animate-reading-in {
+  animation: reading-in 300ms var(--ease-out-soft);
+}
+
+/* ------------------------------------------------------------------ Avisos (toasts)
+   Sucesso e erro nunca só por cor: ícone + mensagem + barra colorida à esquerda. */
+
+[data-sonner-toast][data-type="success"] {
+  border-left: 3px solid var(--color-emerald-500);
+}
+[data-sonner-toast][data-type="success"] [data-icon] {
+  color: var(--color-emerald-500);
+}
+[data-sonner-toast][data-type="error"] {
+  border-left: 3px solid var(--sensor-critical);
+}
+[data-sonner-toast][data-type="error"] [data-icon] {
+  color: var(--sensor-critical);
+}
+[data-sonner-toast][data-type="warning"] {
+  border-left: 3px solid var(--sensor-alert);
+}
+[data-sonner-toast][data-type="warning"] [data-icon] {
+  color: var(--sensor-alert);
+}
+[data-sonner-toast][data-type="info"] [data-icon] {
+  color: var(--sensor-reading);
+}
+[data-sonner-toast] {
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
 }
