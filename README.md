@@ -321,6 +321,7 @@ O menu **Assistente** reúne três submenus:
 - **Configuração da IA:** provedor, chave, modelo e URL para endpoints locais ou personalizados. Somente administradores alteram essas opções.
 - **Uso e limites:** consumo local por período, tokens de entrada/saída, chamadas, falhas, custo informado, tempo médio, cache e consumo por recurso/modelo. Administradores também consultam créditos e limites disponíveis no OpenRouter ([`docs/assistente-ia.md`](docs/assistente-ia.md)).
 - **Chat:** conversa sobre a rede, mantida na memória do navegador ao alternar entre os submenus.
+- **Limite de taxa:** cada usuário faz até 10 pedidos à IA por minuto e 120 por hora, e a instalação inteira até 30 por minuto, para não esgotar a cota da chave. Ao passar do limite, a ação mostra quanto tempo esperar. Os valores mudam pelas variáveis `AI_RATE_LIMIT_USER_PER_MINUTE`, `AI_RATE_LIMIT_USER_PER_HOUR` e `AI_RATE_LIMIT_GLOBAL_PER_MINUTE` (0 desativa) ([`src/lib/ai/rate-limit.ts`](src/lib/ai/rate-limit.ts)).
 
 **Privacidade:** IPs, MACs, hostnames e apelidos são substituídos por marcadores (`ip-1`, `dispositivo-1`…) **antes** de qualquer envio e restaurados na resposta ([`src/lib/ai/redact.ts`](src/lib/ai/redact.ts)). As chamadas de análise e chat são iniciadas pelo usuário; análises ficam em cache por 24 h ([`src/lib/ai/client.ts`](src/lib/ai/client.ts)). A chave fica criptografada (AES-256-GCM) no banco e nunca volta ao navegador. A coleta de consumo guarda somente metadados, sem perguntas, respostas ou credenciais.
 
