@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perguntas frequentes — NetInventory</title>
+<meta name="description" content="Respostas sobre custo, instalação, rede, acesso e privacidade do NetInventory.">
+<meta name="author" content="Douglas Piero">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/glass.css">
+<link rel="stylesheet" href="/css/pages/duvidas.css">
+<script src="/js/site.js" defer></script>
+</head>
+<body data-page="duvidas">
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.png" alt="">NetInventory</a>
+    <div class="links" id="nav-links">
+      <a href="/">Início</a>
+      <a href="/ia">IA</a>
+      <a href="/ferramentas">Ferramentas</a>
+      <a href="/historico">Histórico</a>
+      <a href="/equipe">Equipe</a>
+      <a href="/instalar">Instalar</a>
+      <a href="/duvidas" aria-current="page">Dúvidas</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener" aria-label="Código no GitHub"><svg class="icon"><use href="/icons.svg#i-github"/></svg><span class="hide-sm">GitHub</span></a>
+      <a class="btn btn-primary btn-sm" href="/instalar#download"><svg class="icon icon-dl"><use href="/icons.svg#i-download"/></svg>Baixar</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<section id="faq">
+  <div class="wrap faq-layout">
+    <aside class="faq-aside reveal">
+      <span class="eyebrow">Dúvidas</span>
+      <h1 class="page-title">Perguntas frequentes</h1>
+      <p>O que as pessoas mais perguntam antes e depois de instalar. Clique numa pergunta para ver a resposta.</p>
+      <div class="btn-row">
+        <a class="btn btn-ghost btn-sm" href="https://github.com/CFSJCODE/net-inventory-ia/issues" target="_blank" rel="noopener"><svg class="icon"><use href="/icons.svg#i-github"/></svg>Perguntar no GitHub</a>
+        <a class="btn btn-ghost btn-sm" href="/instalar">Guia de instalação</a>
+      </div>
+    </aside>
+    <div class="faq-groups">
+    <div class="faq-group reveal">
+      <h2 class="faq-group-title">Custos e código</h2>
+      <div class="faq-panel">
+        <details><summary>O NetInventory é pago?</summary><p>Não. É gratuito, sem plano pago, sem limite de dispositivos ou de usuários e sem cadastro. Para recursos de IA, você pode usar provedores com camadas gratuitas (como o Google Gemini do AI Studio, modelos :free do OpenRouter ou Ollama 100% local).</p></details>
+        <details><summary>O código é aberto?</summary><p>Sim. Você pode auditar e compilar o projeto por conta própria no <a class="t-link" href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener">GitHub</a>. Falhas de segurança devem ser reportadas em privado pela aba Security do repositório.</p></details>
+        <details><summary>Como posso contribuir?</summary><p>O código está sob licença MIT. Consulte o <a class="t-link" href="https://github.com/CFSJCODE/net-inventory-ia/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">guia de contribuição</a>, procure issues e envie propostas no <a class="t-link" href="https://github.com/douglaspiero/net-inventory-ia/issues" target="_blank" rel="noopener">repositório original</a>. Para vulnerabilidades, use o canal privado descrito em SECURITY.md.</p></details>
+      </div>
+    </div>
+    <div class="faq-group reveal">
+      <h2 class="faq-group-title">Instalação</h2>
+      <div class="faq-panel">
+        <details><summary>O Windows mostrou “O Windows protegeu o computador”. É seguro?</summary><p>O aviso do SmartScreen aparece para programas ainda sem certificado de assinatura digital. Clique em <strong>Mais informações → Executar assim mesmo</strong>. Se quiser conferir o arquivo, compare o SHA-256 acima com o resultado de <code>Get-FileHash NetInventory-Setup-0.2.23.exe</code> no PowerShell.</p></details>
+        <details><summary>Preciso deixar o computador ligado?</summary><p>Sim. O NetInventory roda como serviço nesse computador: enquanto ele estiver ligado, os scans automáticos e o monitoramento das ligações continuam funcionando, mesmo sem ninguém logado.</p></details>
+        <details><summary>Como atualizo ou desinstalo?</summary><p>Para atualizar, basta executar o instalador da nova versão: os dados são mantidos. Para remover, use “Adicionar ou remover programas”. A pasta de dados é preservada; apague-a manualmente se quiser começar do zero.</p></details>
+      </div>
+    </div>
+    <div class="faq-group reveal">
+      <h2 class="faq-group-title">Rede e acesso</h2>
+      <div class="faq-panel">
+        <details><summary>O scan não encontrou nenhum dispositivo.</summary><p>Quase sempre é a faixa de IP: o padrão é <code>192.168.1.0/24</code>, e a sua rede pode usar outra. Veja o seu IPv4 com <code>ipconfig</code> e ajuste em <a class="t-link" href="/instalar#configurar">Configurações → Scan da rede</a>. Confira também se o computador do NetInventory está na mesma rede (e não só no Wi-Fi de visitantes).</p></details>
+        <details><summary>Os outros computadores não conseguem abrir o painel.</summary><p>Confira se a rede está marcada como <strong>Privada</strong> no Windows (a regra de firewall vale para redes privadas e de domínio) e use o IP do computador onde o NetInventory foi instalado, por exemplo <code>http://192.168.1.20:3000</code>.</p></details>
+        <details><summary>Mais de uma pessoa pode usar?</summary><p>Sim. O administrador cria um usuário para cada pessoa em <a class="t-link" href="/equipe">Usuários e acessos</a> e escolhe o perfil: Administrador, Operador ou Visualizador. Todos acessam pelo navegador, de qualquer computador da rede.</p></details>
+      </div>
+    </div>
+    <div class="faq-group reveal">
+      <h2 class="faq-group-title">Dados e privacidade</h2>
+      <div class="faq-panel">
+        <details><summary>Meus dados vão para a nuvem?</summary><p>Não. O inventário, o histórico e os usuários ficam em um banco local, em <code>C:\ProgramData\NetInventory</code>. Se você ativar IA na nuvem, os dados são previamente anonimizados e mascarados antes do envio.</p></details>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="next-page" aria-label="Próxima página">
+  <div class="wrap">
+    <a class="next-card reveal" href="/"><span class="eyebrow">Próximo</span><strong>Início</strong><span class="next-desc">NetInventory.</span><span class="next-arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="fs-15 brand"><img class="logo-sm" src="logo.png" alt="">NetInventory</span>
+    <span>© <span id="year">2026</span> NetInventory · Gratuito · Desenvolvido por <a href="https://www.linkedin.com/in/douglaspiero/" target="_blank" rel="noopener">Douglas Piero</a> · <a href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener">GitHub</a><span data-linkedin-footer hidden> · <a data-linkedin target="_blank" rel="noopener">LinkedIn</a></span></span>
+  </div>
+</footer>
+
+</body>
+</html>

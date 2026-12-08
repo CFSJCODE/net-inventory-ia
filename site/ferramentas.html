@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferramentas de rede — NetInventory</title>
+<meta name="description" content="ARP e port scan, SNMP, Wake-on-LAN, DHCP, DNS, rotas e checagem de segurança no NetInventory.">
+<meta name="author" content="Douglas Piero">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/glass.css">
+<link rel="stylesheet" href="/css/pages/ferramentas.css">
+<script src="/js/site.js" defer></script>
+</head>
+<body data-page="ferramentas">
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.png" alt="">NetInventory</a>
+    <div class="links" id="nav-links">
+      <a href="/">Início</a>
+      <a href="/ia">IA</a>
+      <a href="/ferramentas" aria-current="page">Ferramentas</a>
+      <a href="/historico">Histórico</a>
+      <a href="/equipe">Equipe</a>
+      <a href="/instalar">Instalar</a>
+      <a href="/duvidas">Dúvidas</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener" aria-label="Código no GitHub"><svg class="icon"><use href="/icons.svg#i-github"/></svg><span class="hide-sm">GitHub</span></a>
+      <a class="btn btn-primary btn-sm" href="/instalar#download"><svg class="icon icon-dl"><use href="/icons.svg#i-download"/></svg>Baixar</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<section class="band" id="ferramentas">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Ferramentas</span>
+      <h1 class="page-title">A caixa de ferramentas do administrador de rede</h1>
+      <p>Nove ferramentas de diagnóstico e descoberta numa só tela, executadas a partir do servidor do NetInventory, ou seja, de dentro da sua rede, sem instalar mais nada.</p>
+    </div>
+    <div class="grid">
+      <article class="feature tool reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-radar"/></svg></div><h3>ARP Scan</h3><p>Força a resolução ARP de cada IP da faixa. Encontra até dispositivos que <strong>bloqueiam ping</strong>, como celulares e câmeras.</p><span class="use">Use para: achar tudo o que está conectado.</span></article>
+      <article class="feature tool reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-port"/></svg></div><h3>Port Scan</h3><p>Scan TCP (como <code>nmap -sT</code>) mostrando portas abertas, fechadas e filtradas por firewall.</p><span class="use">Use para: ver quais serviços um aparelho expõe.</span></article>
+      <article class="feature tool reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-server"/></svg></div><h3>SNMP</h3><p>Lê dados de switches, roteadores e impressoras gerenciáveis (SNMP v1/v2c): modelo, uptime, interfaces.</p><span class="use">Use para: inspecionar equipamentos de rede.</span></article>
+      <article class="feature tool reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-power"/></svg></div><h3>Wake-on-LAN</h3><p>Liga um computador remotamente enviando o <em>magic packet</em>. O PC precisa ter o WoL ativo e estar no cabo.</p><span class="use">Use para: ligar PCs à distância para manutenção.</span></article>
+      <article class="feature tool reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-topology"/></svg></div><h3>DHCP</h3><p>Mostra qual servidor entregou o IP, o gateway, os DNS e a validade da concessão.</p><span class="use">Use para: achar o servidor DHCP e conflitos.</span></article>
+      <article class="feature tool reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-globe"/></svg></div><h3>DNS</h3><p>Resolve registros A, MX, TXT e PTR, no DNS do sistema, num servidor à escolha ou no próprio roteador.</p><span class="use">Use para: testar resolução de nomes.</span></article>
+      <article class="feature tool reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-table"/></svg></div><h3>Tabela ARP</h3><p>As associações IP → MAC que o servidor conhece, por interface, com fabricante e o dispositivo do inventário.</p><span class="use">Use para: descobrir de quem é um IP ou MAC.</span></article>
+      <article class="feature tool reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-route"/></svg></div><h3>Roteamento</h3><p>As rotas IPv4 do servidor e para onde cada destino é encaminhado, incluindo o gateway padrão.</p><span class="use">Use para: entender a saída para a internet.</span></article>
+      <article class="feature tool reveal highlight"><div class="badge"><svg class="icon"><use href="/icons.svg#i-shield"/></svg></div><h3>Segurança <span class="tag">com IA</span></h3><p>Todas as portas de risco da rede numa lista, por severidade, e o <a class="t-link" href="/ia">diagnóstico da IA</a> com as ações prioritárias.</p><span class="use">Use para: auditar a rede inteira de uma vez.</span></article>
+    </div>
+  </div>
+</section>
+
+<section class="next-page" aria-label="Próxima página">
+  <div class="wrap">
+    <a class="next-card reveal" href="/historico"><span class="eyebrow">Próximo</span><strong>Histórico</strong><span class="next-desc">Linha do tempo de tudo o que mudou na rede.</span><span class="next-arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="fs-15 brand"><img class="logo-sm" src="logo.png" alt="">NetInventory</span>
+    <span>© <span id="year">2026</span> NetInventory · Gratuito · Desenvolvido por <a href="https://www.linkedin.com/in/douglaspiero/" target="_blank" rel="noopener">Douglas Piero</a> · <a href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener">GitHub</a><span data-linkedin-footer hidden> · <a data-linkedin target="_blank" rel="noopener">LinkedIn</a></span></span>
+  </div>
+</footer>
+
+</body>
+</html>
