@@ -13,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useCan } from "@/components/auth/user-provider";
 import { Field, SimpleSelect } from "@/components/tools/tool-shell";
+import { EmptyState } from "@/components/empty-state";
 import { deleteEquipment, listEquipment, readEquipmentDetail, updateEquipmentPollInterval, type EquipmentRow } from "@/app/actions/equipment-actions";
 import { AUTO_INTERVALS, intervalKey, intervalMinutes, type AutoIntervalKey } from "@/lib/auto-interval";
 import type { ToolResult } from "@/app/actions/tool-actions";
@@ -191,17 +192,18 @@ export function EquipmentView() {
           ) : error ? (
             <p className="text-sm text-destructive">{error.message}</p>
           ) : !rows?.length ? (
-            <div className="flex flex-col items-start gap-3 rounded-md border border-dashed p-4">
-              <p className="text-sm text-muted-foreground">
-                Nenhum equipamento cadastrado ainda. Cadastre um switch, roteador ou impressora com os dados de acesso SNMP para consultar seu estado.
-              </p>
-              {canEdit && (
-                <Button variant="outline" size="sm" onClick={openNew}>
-                  <Plus className="h-3.5 w-3.5" />
-                  Cadastrar o primeiro
-                </Button>
-              )}
-            </div>
+            <EmptyState
+              action={
+                canEdit && (
+                  <Button variant="outline" size="sm" onClick={openNew}>
+                    <Plus className="h-3.5 w-3.5" />
+                    Cadastrar o primeiro
+                  </Button>
+                )
+              }
+            >
+              Nenhum equipamento cadastrado ainda. Cadastre um switch, roteador ou impressora com os dados de acesso SNMP para consultar seu estado.
+            </EmptyState>
           ) : (
             <div className="overflow-x-auto">
               <Table>

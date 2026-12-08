@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Field, SimpleSelect } from "@/components/tools/tool-shell";
+import { EmptyState } from "@/components/empty-state";
 import { cn } from "@/lib/utils";
 
 const STATUS_STYLE: Record<LinkStatus, { label: string; className: string }> = {
@@ -140,7 +141,7 @@ export function LinksPanel() {
           </p>
         )}
         {!links?.length ? (
-          <p className="text-sm text-muted-foreground">Nenhuma ligação cadastrada ainda.</p>
+          <EmptyState>Nenhuma ligação cadastrada ainda.</EmptyState>
         ) : (
           <>
             <ul className="flex flex-col divide-y rounded-md border">
