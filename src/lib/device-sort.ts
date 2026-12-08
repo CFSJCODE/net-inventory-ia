@@ -1,4 +1,4 @@
-import type { Device } from "@prisma/client";
+import type { DeviceListItem } from "@/lib/devices/list";
 import { DEVICE_TYPE_LABELS } from "@/components/device-type-icon";
 import type { DeviceSortKey, SortDirection } from "@/store/ui-store";
 import { displayName } from "@/lib/device-name";
@@ -14,7 +14,7 @@ function compareValues(a: string | number, b: string | number): number {
   return String(a).localeCompare(String(b));
 }
 
-function valueFor(device: Device, key: DeviceSortKey): string | number {
+function valueFor(device: DeviceListItem, key: DeviceSortKey): string | number {
   switch (key) {
     case "hostname":
       return displayName(device, "");
@@ -31,7 +31,7 @@ function valueFor(device: Device, key: DeviceSortKey): string | number {
   }
 }
 
-export function sortDevices(devices: Device[], key: DeviceSortKey, direction: SortDirection): Device[] {
+export function sortDevices(devices: DeviceListItem[], key: DeviceSortKey, direction: SortDirection): DeviceListItem[] {
   const sorted = [...devices].sort((a, b) => compareValues(valueFor(a, key), valueFor(b, key)));
   return direction === "asc" ? sorted : sorted.reverse();
 }
