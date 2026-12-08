@@ -37,6 +37,7 @@ import { useAiStatus } from "@/components/ai/ai-common";
 import { useCurrentUser } from "@/components/auth/user-provider";
 import { ShieldCheckIcon } from "@/components/ui/shield-check";
 import { can, type Permission } from "@/lib/auth/permissions";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 interface NavItem {
   href: string;
@@ -219,6 +220,9 @@ export function AppSidebar({ username }: { username: string }) {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <ThemeToggle />
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton render={<Link href="/account" />} isActive={pathname === "/account"} tooltip={`Minha conta (${username})`} className="text-muted-foreground">
               <UserRound size={16} className="shrink-0" />

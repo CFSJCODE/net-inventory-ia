@@ -41,6 +41,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html
       lang="pt-BR"
       className={`${openSans.variable} ${geistMono.variable} h-full antialiased`}
+      // next-themes escreve a classe "dark"/"light" direto no <html> antes da hidratação (evita flash do
+      // tema errado); suppressHydrationWarning ignora só esse atributo deste elemento, não os filhos.
+      suppressHydrationWarning
     >
       {/* Extensões do navegador (Grammarly, ColorZilla...) injetam atributos no <body> antes da hidratação.
           suppressHydrationWarning ignora só os atributos deste elemento, não os filhos. */}

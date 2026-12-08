@@ -244,8 +244,8 @@ export function IpRulesCard() {
                         <td className="px-3 py-2.5 text-right">
                           <Button
                             variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                            size="icon-sm"
+                            className="text-muted-foreground hover:text-destructive"
                             onClick={() => handleDeleteRule(rule.id)}
                             title="Excluir regra"
                             aria-label="Excluir regra"
