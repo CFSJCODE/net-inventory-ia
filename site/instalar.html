@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar e configurar — NetInventory</title>
+<meta name="description" content="Como o NetInventory funciona na sua rede, como configurar o scan e o download do instalador para Windows.">
+<meta name="author" content="Douglas Piero">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/glass.css">
+<link rel="stylesheet" href="/css/pages/instalar.css">
+<script src="/js/site.js" defer></script>
+</head>
+<body data-page="instalar">
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.png" alt="">NetInventory</a>
+    <div class="links" id="nav-links">
+      <a href="/">Início</a>
+      <a href="/ia">IA</a>
+      <a href="/ferramentas">Ferramentas</a>
+      <a href="/historico">Histórico</a>
+      <a href="/equipe">Equipe</a>
+      <a href="/instalar" aria-current="page">Instalar</a>
+      <a href="/duvidas">Dúvidas</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener" aria-label="Código no GitHub"><svg class="icon"><use href="/icons.svg#i-github"/></svg><span class="hide-sm">GitHub</span></a>
+      <a class="btn btn-primary btn-sm" href="/instalar#download"><svg class="icon icon-dl"><use href="/icons.svg#i-download"/></svg>Baixar</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<section id="como-funciona">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Como funciona</span>
+      <h1 class="page-title">Um servidor na sua rede. Acesso de qualquer lugar dela.</h1>
+      <p>O NetInventory precisa enxergar a rede para descobri-la, por isso roda em um computador dentro dela — e todo mundo da equipe acessa pelo navegador.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-download"/></svg></div><h3>Instale em um PC da rede</h3><p>Escolha um computador que fique ligado (pode ser um servidor ou um desktop) e execute o instalador como administrador.</p></div>
+      <div class="step reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-server"/></svg></div><h3>Ele vira um serviço</h3><p>O NetInventory roda em segundo plano, inicia junto com o Windows e libera a porta <code>3000</code> no firewall da rede privada.</p></div>
+      <div class="step reveal"><div class="badge"><svg class="icon"><use href="/icons.svg#i-monitor"/></svg></div><h3>Acesse pelo navegador</h3><p>No próprio PC, abra <code>http://localhost:3000</code>. Dos outros, use o IP dele: <code>http://192.168.x.x:3000</code>. Crie o administrador e <a class="t-link" href="#configurar">configure a faixa da sua rede</a>.</p></div>
+    </div>
+    <div class="diagram reveal" aria-label="Diagrama: o servidor NetInventory escaneia a rede e os outros computadores acessam o painel pelo navegador">
+      <div class="node"><div class="badge"><svg class="icon"><use href="/icons.svg#i-radar"/></svg></div><strong>Dispositivos</strong>câmeras, PCs, impressoras…</div>
+      <div class="wire"></div>
+      <div class="node"><div class="badge"><svg class="icon"><use href="/icons.svg#i-server"/></svg></div><strong>PC com NetInventory</strong>escaneia e monitora</div>
+      <div class="wire"></div>
+      <div class="node"><div class="badge"><svg class="icon"><use href="/icons.svg#i-phone"/></svg></div><strong>Sua equipe</strong>acessa pelo navegador</div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="configurar">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Primeiro passo depois de instalar</span>
+      <h2>Diga ao NetInventory qual é a sua rede</h2>
+      <p>Em <strong class="t-text">Configurações → Scan da rede</strong> você informa a faixa de IPs que será escaneada e de quanto em quanto tempo. É a única configuração obrigatória.</p>
+    </div>
+
+    <div class="alert reveal" role="note">
+      <svg class="icon"><use href="/icons.svg#i-alert"/></svg>
+      <span>O app vem com a faixa <code>192.168.1.0/24</code>. <strong>Se a sua rede usa outros endereços</strong> (como <code>192.168.0.x</code>, <code>10.0.0.x</code> ou <code>172.16.x.x</code>), <strong>o scan não vai encontrar nenhum dispositivo</strong> até você ajustar a faixa.</span>
+    </div>
+
+    <div class="config-shot reveal">
+      <img src="screens/scan-config.webp" width="1440" height="227" alt="Card Scan da rede: campo Faixa de IP (CIDR) com 192.168.15.0/24, seletor Scan automático e botão Salvar">
+      <span class="marker-1 marker">1</span>
+      <span class="marker-2 marker">2</span>
+      <span class="marker-3 marker">3</span>
+    </div>
+
+    <div class="config-grid">
+      <div class="config-card reveal">
+        <h3><span class="num">1</span>Faixa de IP (CIDR)</h3>
+        <p>É o “endereço” da sua rede. Para descobrir, abra o <strong class="t-text">Prompt de Comando</strong> no computador onde instalou o NetInventory e digite <code>ipconfig</code>:</p>
+        <div class="terminal"><span class="dim">C:\&gt;</span> ipconfig
+<span class="dim">Adaptador Ethernet:</span>
+   Endereço IPv4. . . . : <span class="hl">192.168.0</span>.25
+   Máscara de Sub-rede  : <span class="hl">255.255.255.0</span>
+   Gateway Padrão . . . : 192.168.0.1</div>
+        <p>Troque o último número do IPv4 por <code>0</code> e acrescente o tamanho pela máscara. Neste exemplo: <code class="t-link">192.168.0.0/24</code>.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Máscara</th><th>Use</th><th>Endereços</th></tr></thead>
+            <tbody>
+              <tr><td><code>255.255.255.0</code></td><td><code>/24</code></td><td>254 · o mais comum</td></tr>
+              <tr><td><code>255.255.254.0</code></td><td><code>/23</code></td><td>510</td></tr>
+              <tr><td><code>255.255.252.0</code></td><td><code>/22</code></td><td>1.022</td></tr>
+              <tr><td><code>255.255.240.0</code></td><td><code>/20</code></td><td>4.094 · o maior aceito</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="config-card reveal">
+        <h3><span class="num">2</span>Scan automático</h3>
+        <p>De quanto em quanto tempo o NetInventory varre a rede sozinho, encontrando dispositivos novos e marcando os que saíram:</p>
+        <ul>
+          <li><strong class="t-text">A cada 5 ou 15 minutos</strong>: para acompanhar de perto quem entra e sai da rede.</li>
+          <li><strong class="t-text">A cada 30 minutos ou 1 hora</strong>: bom equilíbrio para a maioria das empresas.</li>
+          <li><strong class="t-text">Desligado</strong>: o scan só acontece quando você clica em <em>Escanear agora</em> no Inventário.</li>
+        </ul>
+        <p>O scan roda <strong class="t-text">no servidor</strong>, então continua funcionando com o navegador fechado. Já as ligações monitoradas são testadas a cada 30 segundos, independentemente dessa opção.</p>
+
+        <h3 class="mt-22"><span class="num">3</span>Salvar e escanear</h3>
+        <p>Clique em <strong class="t-text">Salvar</strong> e depois vá ao <strong class="t-text">Inventário → Escanear agora</strong> para o primeiro scan. Os dispositivos encontrados aparecem na lista assim que o scan termina.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <div class="download reveal">
+      <div>
+        <span class="eyebrow">Download</span>
+        <h2>Comece a mapear sua rede agora</h2>
+        <p><strong class="t-text">Grátis, sem cadastro e open source.</strong> Um instalador só, com tudo incluído — não precisa instalar Node, banco de dados nem Docker.</p>
+        <a class="btn btn-primary" href="https://github.com/CFSJCODE/net-inventory-ia/releases/download/v0.2.23/NetInventory-Setup-0.2.23.exe"><svg class="icon"><use href="/icons.svg#i-windows"/></svg>Baixar grátis para Windows</a>
+        <div class="file">
+          <span>NetInventory-Setup-0.2.23.exe · 255 MB · <a class="t-text" href="https://github.com/CFSJCODE/net-inventory-ia/releases" target="_blank" rel="noopener">todas as versões</a></span>
+          <span class="hash">SHA-256: 052e9bd565b8b9e9dfe757f01e715061277b5043bb916632a02d81b247ade469</span>
+        </div>
+      </div>
+      <div class="req">
+        <h3>Requisitos</h3>
+        <ul>
+          <li>Windows 10 ou 11, 64 bits</li>
+          <li>Permissão de administrador para instalar</li>
+          <li>Computador conectado à rede que será monitorada</li>
+          <li>~250 MB livres em disco</li>
+          <li>Opcional: <a class="t-link" href="/ia#chave-ia">chave da API da OpenAI</a> para os recursos de IA</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="next-page" aria-label="Próxima página">
+  <div class="wrap">
+    <a class="next-card reveal" href="/duvidas"><span class="eyebrow">Próximo</span><strong>Dúvidas</strong><span class="next-desc">Respostas sobre custo, instalação, rede, acesso e privacidade do NetInventory.</span><span class="next-arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="fs-15 brand"><img class="logo-sm" src="logo.png" alt="">NetInventory</span>
+    <span>© <span id="year">2026</span> NetInventory · Gratuito · Desenvolvido por <a href="https://www.linkedin.com/in/douglaspiero/" target="_blank" rel="noopener">Douglas Piero</a> · <a href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener">GitHub</a><span data-linkedin-footer hidden> · <a data-linkedin target="_blank" rel="noopener">LinkedIn</a></span></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+/* Histórico */
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.split > * { min-width: 0; }
+.events { list-style: none; padding: 0; margin: 20px 0; display: grid; gap: 10px; }
+.events li { display: flex; gap: 12px; align-items: center; color: var(--muted); font-size: 15px; }
+.events strong { color: var(--text); }
+.ev { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: rgba(255, 255, 255, .05); border: 1px solid var(--border); font-weight: 700; flex-shrink: 0; }
+
+@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }

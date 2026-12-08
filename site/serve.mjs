@@ -33,6 +33,8 @@ function resolveFile(urlPath) {
     if (stat.isDirectory()) return resolveFile(path.posix.join(decoded, "index.html"));
     return { file, size: stat.size };
   } catch {
+    // URLs limpas, como no Vercel (cleanUrls): /ia → ia.html.
+    if (!path.extname(decoded)) return resolveFile(`${decoded.replace(/\/$/, "")}.html`);
     return null;
   }
 }

@@ -1,0 +1,127 @@
+/* Liquid glass 3D — material compartilhado por todas as páginas.
+   Vidro com espessura: tinta translúcida + desfoque 20 px / saturação 180 % (refração), quina de cima
+   mais clara (luz), base quase invisível (o vidro se funde ao fundo), sombras longas e suaves em camadas.
+   O brilho especular (::after) e o reflexo do menu (::before) são posicionados a cada quadro por
+   js/site.js a partir de uma fonte de luz (mouse, giroscópio ou rolagem) e só se movem por transform. */
+
+:root {
+  --lg-tint: color-mix(in oklab, var(--card) 46%, transparent);
+  --lg-blur: blur(20px) saturate(180%);
+  --lg-rim: rgba(255, 255, 255, .055);
+  --lg-rim-top: rgba(255, 255, 255, .14);
+  --lg-rim-bottom: rgba(255, 255, 255, .025);
+  --lg-sheen:
+    radial-gradient(120% 90% at 20% -20%, rgba(255, 255, 255, .075), transparent 55%),
+    linear-gradient(180deg, rgba(255, 255, 255, .045), transparent 42%);
+  --lg-depth:
+    inset 0 1px 0 rgba(255, 255, 255, .09),
+    inset 0 0 0 1px rgba(255, 255, 255, .015),
+    inset 0 -34px 56px -44px rgba(0, 0, 0, .4),
+    0 1px 2px rgba(0, 0, 0, .14),
+    0 22px 48px -30px rgba(0, 0, 0, .5),
+    0 56px 120px -64px rgba(0, 0, 0, .55);
+  --lg-depth-up:
+    inset 0 1px 0 rgba(255, 255, 255, .14),
+    inset 0 0 0 1px color-mix(in oklab, var(--primary) 10%, transparent),
+    inset 0 -34px 56px -44px rgba(0, 0, 0, .4),
+    0 2px 4px rgba(0, 0, 0, .14),
+    0 30px 60px -32px rgba(0, 0, 0, .55),
+    0 60px 120px -56px color-mix(in oklab, var(--primary) 18%, rgba(0, 0, 0, .5));
+}
+
+/* ── Menu: painel de vidro flutuante ── */
+nav { position: sticky; top: 12px; margin-top: 12px; z-index: 20; pointer-events: none; }
+nav .wrap {
+  position: relative; isolation: isolate; overflow: hidden; pointer-events: auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  height: var(--nav-h); padding: 0 10px 0 18px; border-radius: 24px;
+  background: var(--lg-sheen), color-mix(in oklab, var(--bg) 50%, transparent);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  border: 1px solid var(--lg-rim); border-top-color: rgba(255, 255, 255, .18); border-bottom-color: var(--lg-rim-bottom);
+  box-shadow: var(--lg-depth), 0 18px 50px -26px color-mix(in oklab, var(--primary) 26%, transparent);
+  transition: box-shadow .3s var(--ease-out);
+}
+/* Refração: brilho radial que segue a luz. */
+nav .wrap::before {
+  content: ""; position: absolute; left: -260px; top: -260px; width: 520px; height: 520px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 55%, transparent);
+  transform: translate3d(var(--hx, 280px), var(--hy, -30px), 0);
+  mix-blend-mode: screen; opacity: .85; transition: opacity .2s ease-out; will-change: transform;
+}
+/* Quina superior iluminada: linha de luz que some nas pontas. */
+nav .wrap::after {
+  content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55) 30%, rgba(255, 255, 255, .18) 70%, transparent);
+}
+nav.scrolled .wrap { box-shadow: var(--lg-depth), 0 26px 60px -28px rgba(0, 0, 0, .75), 0 18px 50px -26px color-mix(in oklab, var(--primary) 22%, transparent); }
+nav.scrolled .wrap::before { opacity: 1; }
+.nav-actions { display: flex; gap: 8px; align-items: center; }
+
+.links { display: flex; gap: 2px; perspective: 600px; font-size: 14px; color: var(--muted); }
+.links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; text-decoration: none;
+  border: 1px solid transparent;
+  transition: transform .2s var(--ease-out), color .2s var(--ease-out), background-color .2s var(--ease-out), border-color .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+.links a:hover, .links a:focus-visible, .links a[aria-current="page"] {
+  color: var(--text);
+  background-color: rgba(255, 255, 255, .05);
+  border-color: rgba(255, 255, 255, .07); border-top-color: rgba(255, 255, 255, .16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 8px 18px -10px rgba(0, 0, 0, .55);
+}
+/* Tecla saltando do vidro: sobe e inclina levemente. */
+.links a:hover { transform: translateY(-2px) translateZ(12px) rotateX(10deg); }
+.links a:active { transform: translateY(0) scale(.97); transition-duration: 60ms; }
+.links a[aria-current="page"] { color: var(--primary); }
+.links a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ── Cards de vidro ── */
+.feature, .step, .config-card, .role, .author, .next-card, .faq-panel { background: var(--lg-sheen), var(--lg-tint); }
+.feature, .step, .config-card, .role, .author, .req, .free, .download, .next-card, .faq-panel {
+  position: relative; overflow: hidden; isolation: isolate;
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+  border: 1px solid var(--lg-rim); border-top-color: var(--lg-rim-top); border-bottom-color: var(--lg-rim-bottom);
+  box-shadow: var(--lg-depth);
+  transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), border-color .3s var(--ease-out);
+}
+.free, .download { border-top-color: color-mix(in oklab, var(--primary) 32%, rgba(255, 255, 255, .2)); }
+/* Brilho especular que acompanha a luz. */
+.feature::after, .step::after, .config-card::after, .role::after, .author::after, .req::after, .free::after, .download::after, .next-card::after, .faq-panel::after {
+  content: ""; position: absolute; left: -300px; top: -300px; width: 600px; height: 600px; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .07), rgba(255, 255, 255, .02) 50%, transparent);
+  transform: translate3d(var(--hx, 90px), var(--hy, -60px), 0);
+  mix-blend-mode: screen; will-change: transform;
+}
+/* Hover: o card sobe e inclina para o mouse (--rx/--ry calculados em tempo real). */
+.feature:hover, .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover, .next-card:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px);
+  box-shadow: var(--lg-depth-up);
+  border-top-color: color-mix(in oklab, var(--primary) 32%, rgba(255, 255, 255, .2));
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  nav .wrap { background: color-mix(in oklab, var(--bg-2) 96%, transparent); }
+  .feature, .step, .config-card, .role, .author, .req, .next-card, .faq-panel { background: var(--lg-sheen), var(--card); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .links a:hover, .feature:hover, .step:hover, .config-card:hover, .role:hover, .author:hover, .free:hover, .next-card:hover { transform: none; }
+}
+
+/* Menu no celular: botão abre os links dentro do próprio painel de vidro (2 colunas, alvos de 44 px). */
+.nav-toggle { display: none; }
+@media (max-width: 900px) {
+  nav { top: 8px; margin-top: 8px; }
+  nav .wrap { width: calc(100% - 16px); border-radius: 20px; flex-wrap: wrap; height: auto; min-height: var(--nav-h); row-gap: 0; }
+  .links { display: none; }
+  .nav-toggle { display: inline-flex; padding: 8px 12px; }
+  nav .brand { min-height: var(--nav-h); }
+  nav.open .links { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; order: 3; width: 100%; padding: 4px 0 12px; perspective: none; }
+  nav.open .links a { justify-content: center; }
+  nav.open .links a:hover { transform: none; }
+}
+@media (max-width: 600px) {
+  nav .wrap { padding: 0 8px 0 14px; }
+  nav .brand { font-size: 16px; gap: 8px; }
+  .nav-actions { gap: 6px; }
+  .nav-actions a[aria-label="Código no GitHub"] { display: none; }
+}

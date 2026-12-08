@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Histórico da rede — NetInventory</title>
+<meta name="description" content="Linha do tempo de tudo o que mudou na rede: dispositivos novos, mudanças de IP, quedas e retornos.">
+<meta name="author" content="Douglas Piero">
+<link rel="icon" href="/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/glass.css">
+<link rel="stylesheet" href="/css/pages/historico.css">
+<script src="/js/site.js" defer></script>
+</head>
+<body data-page="historico">
+
+<nav aria-label="Principal">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/logo.png" alt="">NetInventory</a>
+    <div class="links" id="nav-links">
+      <a href="/">Início</a>
+      <a href="/ia">IA</a>
+      <a href="/ferramentas">Ferramentas</a>
+      <a href="/historico" aria-current="page">Histórico</a>
+      <a href="/equipe">Equipe</a>
+      <a href="/instalar">Instalar</a>
+      <a href="/duvidas">Dúvidas</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener" aria-label="Código no GitHub"><svg class="icon"><use href="/icons.svg#i-github"/></svg><span class="hide-sm">GitHub</span></a>
+      <a class="btn btn-primary btn-sm" href="/instalar#download"><svg class="icon icon-dl"><use href="/icons.svg#i-download"/></svg>Baixar</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+<section id="historico">
+  <div class="items-start wrap split">
+    <div class="reveal">
+      <span class="eyebrow">Histórico</span>
+      <h1 class="page-title">Tudo o que mudou na rede, com data e hora</h1>
+      <p class="t-muted">Cada scan e cada teste das ligações monitoradas alimentam uma linha do tempo. Quando algo dá errado, você sabe <strong class="t-text">o que mudou e quando</strong>.</p>
+      <ul class="events">
+        <li><span class="c-blue ev">+</span><span><strong>Dispositivo novo</strong> entrou na rede</span></li>
+        <li><span class="c-amber ev">⇄</span><span><strong>Mudança de IP</strong> de um dispositivo conhecido</span></li>
+        <li><span class="c-amber fs-12 ev">Aa</span><span><strong>Mudança de hostname</strong> (nome do aparelho)</span></li>
+        <li><span class="c-gray ev">◐</span><span><strong>Ficou offline</strong> ou <strong>voltou a ficar online</strong></span></li>
+        <li><span class="c-red ev">✕</span><span><strong>Ligação monitorada caiu</strong>, com a ponta que parou de responder</span></li>
+        <li><span class="t-link ev">✓</span><span><strong>Ligação voltou</strong>, com quanto tempo ficou fora</span></li>
+      </ul>
+      <p class="t-muted">Os mesmos eventos podem virar <strong class="t-text">notificações no navegador</strong>, e a IA <a class="t-link" href="/ia">resume o período</a> para você.</p>
+    </div>
+    <div class="m-0 frame reveal">
+      <div class="frame-bar"><i></i><i></i><i></i><span>/history</span></div>
+      <img src="screens/historico.webp" width="1800" height="1125" alt="Página Histórico com resumo de IA e lista de eventos da rede">
+    </div>
+  </div>
+</section>
+
+<section class="next-page" aria-label="Próxima página">
+  <div class="wrap">
+    <a class="next-card reveal" href="/equipe"><span class="eyebrow">Próximo</span><strong>Equipe</strong><span class="next-desc">Um acesso para cada pessoa da equipe, com perfis de Administrador, Operador e Visualizador.</span><span class="next-arrow" aria-hidden="true">→</span></a>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="fs-15 brand"><img class="logo-sm" src="logo.png" alt="">NetInventory</span>
+    <span>© <span id="year">2026</span> NetInventory · Gratuito · Desenvolvido por <a href="https://www.linkedin.com/in/douglaspiero/" target="_blank" rel="noopener">Douglas Piero</a> · <a href="https://github.com/CFSJCODE/net-inventory-ia" target="_blank" rel="noopener">GitHub</a><span data-linkedin-footer hidden> · <a data-linkedin target="_blank" rel="noopener">LinkedIn</a></span></span>
+  </div>
+</footer>
+
+</body>
+</html>

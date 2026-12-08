@@ -1,0 +1,17 @@
+/* Equipe: usuários, perfis e permissões */
+
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.split > * { min-width: 0; }
+.roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.role { padding: 24px; border-radius: var(--radius); }
+.role p { margin: 14px 0 0; color: var(--muted); font-size: 14.5px; }
+.role-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid; }
+.role-tag.admin { color: var(--primary); border-color: color-mix(in oklab, var(--primary) 45%, transparent); background: var(--primary-soft); }
+.role-tag.operator { color: #38bdf8; border-color: rgba(56, 189, 248, .45); background: rgba(56, 189, 248, .1); }
+.role-tag.viewer { color: var(--muted); border-color: var(--border); }
+.perm td:not(:first-child), .perm th:not(:first-child) { text-align: center; }
+.perm td:first-child { color: var(--muted); }
+.perm .yes { color: var(--primary); font-weight: 700; }
+.perm .no { color: #52525b; }
+
+@media (max-width: 900px) { .roles, .split { grid-template-columns: 1fr; } }

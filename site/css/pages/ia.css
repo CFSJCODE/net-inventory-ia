@@ -1,0 +1,20 @@
+/* IA: assistente, identificação, segurança, resumos e ativação da chave. */
+
+.ai-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 48px; align-items: center; margin-top: 72px; }
+.ai-row > * { min-width: 0; }
+.ai-row.reverse .ai-text { order: 2; }
+.ai-text h3 { font-size: 22px; line-height: 1.25; margin: 0 0 12px; }
+.ai-text p { color: var(--muted); margin: 0 0 12px; }
+.ai-text strong { color: var(--text); }
+.ai-shot, .shot-wide, .modal-shot { width: 100%; height: auto; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .06); border-top-color: rgba(255, 255, 255, .13); box-shadow: 0 40px 100px -50px rgba(0, 0, 0, .8); }
+.modal-shot { max-width: 520px; margin-inline: auto; }
+.examples { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 8px; }
+.examples li { padding: 9px 14px; border-radius: 14px 14px 14px 4px; background: var(--primary-soft); border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent); color: var(--text); font-size: 14.5px; width: fit-content; max-width: 100%; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.split > * { min-width: 0; }
+
+@media (max-width: 900px) {
+  .split, .ai-row { grid-template-columns: 1fr; }
+  .ai-row { gap: 28px; margin-top: 56px; }
+  .ai-row.reverse .ai-text { order: 0; }
+}
