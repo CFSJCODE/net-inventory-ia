@@ -53,6 +53,18 @@ nav .wrap::after {
   content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 1px; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .55) 30%, rgba(255, 255, 255, .18) 70%, transparent);
 }
+/* Faixa de proteção: ao rolar, o conteúdo que passa acima e atrás do menu se dissolve em vez de aparecer
+   cortado no vão de cima (desfoque com máscara em degradê + tinta do fundo). */
+nav::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -12px; height: calc(12px + var(--nav-h) * .75);
+  z-index: -1; pointer-events: none; opacity: 0; transition: opacity .25s var(--ease-out);
+  background: linear-gradient(180deg, var(--bg) 0, color-mix(in oklab, var(--bg) 80%, transparent) 45%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent);
+}
+nav.scrolled::before { opacity: 1; }
+/* Rolando, o vidro do menu fica mais denso para o texto de trás não competir com os links. */
+nav.scrolled .wrap { background: var(--lg-sheen), color-mix(in oklab, var(--bg) 78%, transparent); }
 nav.scrolled .wrap { box-shadow: var(--lg-depth), 0 26px 60px -28px rgba(0, 0, 0, .75), 0 18px 50px -26px color-mix(in oklab, var(--primary) 22%, transparent); }
 nav.scrolled .wrap::before { opacity: 1; }
 .nav-actions { display: flex; gap: 8px; align-items: center; }
@@ -118,6 +130,7 @@ nav.scrolled .wrap::before { opacity: 1; }
 .nav-toggle { display: none; }
 @media (max-width: 900px) {
   nav { top: 8px; margin-top: 8px; }
+  nav::before { top: -8px; height: calc(8px + var(--nav-h) * .75); }
   nav .wrap { width: calc(100% - 16px); border-radius: 20px; flex-wrap: wrap; height: auto; min-height: var(--nav-h); row-gap: 0; }
   .links { display: none; }
   .nav-toggle { display: inline-flex; padding: 8px 12px; }
