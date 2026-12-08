@@ -154,9 +154,13 @@ export function EquipmentDetailSection({ equipment }: { equipment: EquipmentRow 
   );
 }
 
-export function EquipmentView() {
+export function EquipmentView({ initialEquipment }: { initialEquipment?: EquipmentRow[] }) {
   const canEdit = useCan("inventory.edit");
-  const { data: rows, isLoading, error } = useQuery({ queryKey: ["equipment"], queryFn: () => unwrap(listEquipment()) });
+  const { data: rows, isLoading, error } = useQuery({
+    queryKey: ["equipment"],
+    queryFn: () => unwrap(listEquipment()),
+    initialData: initialEquipment,
+  });
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<EquipmentRow | null>(null);
   const [deleting, setDeleting] = useState<EquipmentRow | null>(null);
