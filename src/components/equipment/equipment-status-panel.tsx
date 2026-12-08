@@ -42,11 +42,20 @@ function portHasErrors(port: PortStatus) {
 
 // ---------------------------------------------------------------- sub-componentes
 
-function MetricItem({ label, value, unit }: { label: string; value: number | null; unit?: string }) {
+/** Mesmo critério de atenção/crítico do Switch Health (80%/100% do limite), só que aqui o limite vem do próprio equipamento. */
+function thresholdTone(value: number | null, limit: number | null): "warning" | "critical" | null {
+  if (value === null || limit === null || limit <= 0) return null;
+  if (value >= limit) return "critical";
+  if (value >= limit * 0.8) return "warning";
+  return null;
+}
+
+function MetricItem({ label, value, unit, limit }: { label: string; value: number | null; unit?: string; limit?: number | null }) {
+  const tone = thresholdTone(value, limit ?? null);
   return (
     <div className="flex flex-col gap-0.5">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-2xl font-semibold tabular-nums">
+      <span className={cn("text-2xl font-semibold tabular-nums", tone === "critical" && "text-red-400", tone === "warning" && "text-amber-400")}>
         {value !== null ? (
           <>
             {value}
@@ -231,7 +240,7 @@ export function EquipmentStatusPanel({
         <CardContent className="flex flex-wrap gap-8">
           <MetricItem label="CPU" value={data.cpuPct} unit="%" />
           <MetricItem label="Memória" value={data.memPct} unit="%" />
-          <MetricItem label="Temperatura" value={data.tempC} unit="°C" />
+          <MetricItem label="Temperatura" value={data.tempC} unit="°C" limit={data.tempThresholdC} />
           {data.tempThresholdC !== null && <MetricItem label="Limite" value={data.tempThresholdC} unit="°C" />}
           <div className="flex flex-col gap-0.5">
             <span className="text-xs text-muted-foreground">Ligado há</span>

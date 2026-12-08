@@ -192,7 +192,7 @@ export function EquipmentView({ initialEquipment }: { initialEquipment?: Equipme
         </CardHeader>
         <CardContent>
           {isLoading ? (
-            <p className="text-sm text-muted-foreground">Carregando…</p>
+            <Skeleton className="h-64 w-full" />
           ) : error ? (
             <p className="text-sm text-destructive">{error.message}</p>
           ) : !rows?.length ? (
