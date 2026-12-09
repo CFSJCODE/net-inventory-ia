@@ -363,6 +363,9 @@ async function tick(r: RunnerState, force: boolean): Promise<void> {
     // O estado em memória muda antes de gravar: se a gravação falhar, ele segue valendo como calculado.
     const outcome = recordTick(r.targets, settled.record, r.baselines, r.windowSize, r.seasonal);
     r.targets = outcome.targets;
+    if (outcome.correlatedWindowEvent) {
+      console.log("[global-status] pico de latência correlacionado em 3+ serviços: revertido como evento local, não falha de provedores");
+    }
     const decidedAt = Date.now();
     const { connectivity, change } = nextConnectivity(r.connectivity, settled.decision, decidedAt);
     r.connectivity = connectivity;
